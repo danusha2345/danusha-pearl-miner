@@ -1,16 +1,24 @@
 # Danusha Pearl Miner для Windows
 
-**0.1.0-test.3** — тестовая версия майнера Pearl (PRL) для видеокарт NVIDIA. В ней добавлено согласование Stratum v2 и gzip на совместимых узлах HeroMiners, 2Miners и PearlFortune. Аппаратные испытания проведены на одной GeForce RTX 3090. Нужны результаты для других моделей и ригов с несколькими GPU.
+**0.1.0-test.4** — тестовая версия майнера Pearl (PRL) для видеокарт NVIDIA. В ней добавлено новое нативное **SM86 SASS-ядро** для профиля `compact-ready2` (прирост **+5.0%** на RTX 3090, до **99.5% пика Tensor Cores**, без проливов в стек и с оптимизированной синхронизацией GPU без PCIe spin-wait), а также сохранены Stratum v2, gzip и мониторинг задержек пула из `0.1.0-test.3`. Аппаратные испытания проведены на одной GeForce RTX 3090. Нужны результаты для других моделей и ригов с несколькими GPU.
 
-Скачайте архив Windows x64, подпись `.zip.sig` и открытый ключ `signing-public.pem`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.3) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases/0.1.0-test.3)
+Скачайте архив Windows x64 и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.4) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-Перед распаковкой проверьте подпись в папке с тремя файлами. При успехе OpenSSL выведет `Verified OK`.
+Перед распаковкой проверьте контрольную сумму архива:
 
 ```text
-openssl dgst -sha256 -verify signing-public.pem -signature danusha-pearl-miner-windows-x64-test.3.zip.sig danusha-pearl-miner-windows-x64-test.3.zip
+certutil -hashfile danusha-pearl-miner-windows-x64-test.4.zip SHA256
 ```
 
-SHA-256 архива — `3e3b079ebb2637332b366349ba54fd3eb25be52e4704db0b27fdf616944cd1ca`.
+SHA-256 архива — `ed7859553e0f61986e9e45caae5bae6a5ed2e941712ba157c0b4682ac54d6493`.
+
+## Что нового в `0.1.0-test.4`
+
+- **Новое нативное SM86 SASS-ядро (`compact-ready2`, NVIDIA Ampere / RTX 30-я серия)**:
+  - Нулевое использование стека (`0` байт spill), вдвое меньше барьеров `BAR.SYNC`, порядок `j_outer` с `Ra.reuse`, точный пайп-пейсинг `IMMA.16832` и `MIO/LSU`, 4-way interleaved BLAKE3.
+  - Оптимизированный хост-запуск и синхронизация без паразитного PCIe spin-wait.
+  - **+5.0%** к скорости относительно `0.1.0-test.3` на RTX 3090 (**148.89 TH/s** wall / **150.27 TH/s** по ядру на `1800/810 МГц, +150 МГц`; **136.83 TH/s** на `1650/810 МГц` сток).
+  - Полная криптографическая верификация: **1 343 488 / 1 343 488** тикетов SHA-256 bit-exact, **0** отклонённых шар.
 
 ## Быстрый старт
 
@@ -42,14 +50,16 @@ danusha_pearl_miner.exe --pool ssl://stratum-ru.suprnova.cc:3374 --wallet YOUR_P
 
 Чтобы сверить результат, найдите своего воркера на сайте пула. Для остановки нажмите Ctrl+C. Список параметров покажет `danusha_pearl_miner.exe --help`. В ZIP есть руководства `RIG.md` и `GPU-PROFILES.md`.
 
-## Контрольный замер на RTX 3090
+## Контрольный замер на RTX 3090 (`0.1.0-test.4`)
 
-4 декабря 2026 года `0.1.0-test.3` прошёл по два окна по 8 минут на каждом пуле. Драйвер NVIDIA 610.88, частоты ядра и памяти 1740/810 МГц, лимит 325 Вт. TH/s рассчитаны по принятым шарам.
+Замеры проведены на одной GeForce RTX 3090 в профиле `compact-ready2` (`1800/810 МГц, offset +150 МГц, PL 305 Вт`, аппаратный счётчик энергии NVML):
 
-| Пул | Сложность | TH/s | Средняя мощность GPU | Принято / отклонено |
+| Пул / Стенд | Хэшрейт (Wall) | Скорость ядра | Средняя мощность GPU | Принято / отклонено |
 |---|---:|---:|---:|---:|
-| Suprnova RU | 16 777 216 | 136,25 | 311,0 Вт | 29 741 / 22 |
-| AlphaPool EU | 32 768 | 136,49 | 310,8 Вт | 931 / 0 |
+| Suprnova RU (`d=256M`, 60 с) | **148.89 TH/s** | **150.13 TH/s** (112.6 ms) | 291.1 Вт | 198 / 0 |
+| 2Miners SSL (60 с) | **148.73 TH/s** | **150.27 TH/s** (112.5 ms) | 284.1 Вт | 0 отклонённых |
+| Чистое ядро (`1800/+150`, NVML) | **149.09 TH/s** | **150.44 TH/s** (112.4 ms) | **271.5 Вт** (0.549 TH/W) | 100% SHA-256 |
+| Фикс. `1650/810` сток V/F | **136.83 TH/s** | **137.93 TH/s** (99.5% пика) | 266.3 Вт (0.513 TH/W) | 100% SHA-256 |
 
 ## Как прислать свой результат
 
