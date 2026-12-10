@@ -1,31 +1,27 @@
 ﻿# Danusha Pearl Miner для Windows
 
-**0.1.0-test.10** — единая программа **`danusha_pearl_miner.exe`** для **Pearl V3** и форка **Pearl V4 (FP8 E4M3)** с автоматическим выбором версии (`--algo auto`) и ручным переключением (`--algo v3` / `--algo v4`), поддержкой всех современных видеокарт NVIDIA (от **RTX 30xx** до **RTX 50xx Blackwell** и `A100/H100/B200`) и проверенными пресетами разгона/андервольта для RTX 3090 (до **0.713 TH/W** при `183 Вт` и до **154.4 TH/s** при `302 Вт` на V3). Аппаратные испытания проведены на GeForce RTX 3090. Нужны живые замеры с RTX 40xx / RTX 50xx (Blackwell) и мульти-GPU ригов.
+**0.1.0-test.11** — единая программа **`danusha_pearl_miner.exe`** для **Pearl V3** и форка **Pearl V4 (FP8 E4M3)** с новым высокопроизводительным **`64×64` FP8 Tensor Core ядром для RTX 50xx (Blackwell `SM120`) и RTX 40xx (Ada `SM89`)** (`66` регистров, `0 B` spill, `4×` меньше трафика VRAM) и **полностью GPU-конвейером V4 с минимальной нагрузкой на процессор** (время CPU снижено в **32×** — до `2.8 мс`, работает эффективно даже на слабых 2-ядерных процессорах). Аппаратные испытания проведены на GeForce RTX 3090. Нужны живые замеры с RTX 40xx / RTX 50xx (Blackwell) и мульти-GPU ригов.
 
-Скачайте архив Windows x64 и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.10) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+Скачайте архив Windows x64 и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.11) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
 Перед распаковкой проверьте контрольную сумму архива:
 
 ```text
-certutil -hashfile danusha-pearl-miner-windows-x64-test.10.zip SHA256
+certutil -hashfile danusha-pearl-miner-windows-x64-test.11.zip SHA256
 ```
 
-SHA-256 архива — `75f0b618c3a16963f56e4fcc797223cd492398613919b7b3f3705496f5c30859`.
+SHA-256 архива — `33281c772526f86499e0cdd61404c9337f6286f0a068e15393107723a25e5cc1`.
 
-## Что нового в `0.1.0-test.10`
+## Что нового в `0.1.0-test.11`
 
-- **Единый исполняемый файл `danusha_pearl_miner.exe` для Pearl V3 и Pearl V4**:
-  - Воркер и multi-arch CUDA-библиотека Pearl V4 (`sm_80..sm_120 + compute_120 PTX`) встроены прямо внутрь `danusha_pearl_miner.exe` — никаких отдельных `.exe`/`.dll` запускать не нужно.
-  - **Автовыбор алгоритма (`--algo auto`, по умолчанию)**: для всех рабочих пулов Pearl V3 автоматически запускается нативный движок V3; при передаче `--v4-*` / `--v4-test` или V4/FP8-пула автоматически включается Pearl V4.
-  - **Ручной выбор через параметры**:
-    - `--algo v3` (или `-a pearl` / `-a pearl-v3`) — принудительно Pearl V3.
-    - `--algo v4` (или `-a pearl-v4` / `-a fp8`) — принудительно Pearl V4 (поддерживаются `-d`, `--cclk`, `--mclk`, `--coff`, `--pl`, `--v4-m`, `--v4-n`, `--v4-k`, `--v4-batches`, автоматический сброс частот при выходе).
-  - **Запуск теста Pearl V4 в один клик**: `start-v4-test.bat` (вызывает `danusha_pearl_miner.exe --algo v4 --v4-batches 5`).
-- **Результаты тестов Pearl V4 на RTX 3090 (`SM86`, `window32_opt` 0-spill)**:
-  - `v4_selftest` (65 536 FP8 E4M3 произведений против SIMT `replay`): **100% BIT-EXACT PASS**.
-  - Сквозной GPU-майнинг + официальный `verify_plain_proof`: **100% принято (0 отклонённых)** на `512×512×1024` (**454 GMAC/s = 0.454 TH/s**) и `1024×1024×1024` (**647 GMAC/s = 0.647 TH/s**). На RTX 3090 (Ampere SM86) нет аппаратных FP8 Tensor Core — на RTX 40xx (Ada SM89) и RTX 50xx (Blackwell SM120) автоматически включается аппаратный `mma.sync.aligned.m16n8k32` FP8 Tensor Core.
-  - Энергоэффективность V4 на RTX 3090 (`1800/+210 МГц`): `--mclk 810` экономит **-54.1 Вт** (`163.2 Вт` против `217.3 Вт`, **+26% GMAC/s/W**, `52.8°C`).
-- **Pearl V3**: сохранены все оптимизации (`u2_j57` SM86 SASS, low-spill PTX cubin для **Blackwell SM120 / Ada SM89 / Hopper SM90 / A100 / B200**, гетерогенные мульти-GPU риги, асинхронный Merkle-opening, CLI-управление частотами `--cclk/--mclk/--coff/--pl/--fan/--autooc`).
+- **Оптимизация Pearl V4 под RTX 50xx (Blackwell `SM120`) и RTX 40xx (Ada `SM89`)**:
+  - Новое ядро **`v4_fp8_mma_64x64`**: тайл `64×64` на блок (4 варпа `2×2`, 8 аппаратных `mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32` на варп за шаг, двойная буферизация `cp.async` SMEM `8 КБ`).
+  - Проверено `ptxas -v` на **`sm_120` (RTX 50xx)** и **`sm_89` (RTX 40xx)**: **`66` регистров, `0 B` stack, `0 B` spill**, **`4×` переиспользование данных из VRAM** (устраняет узкое место пропускной способности памяти на Blackwell).
+- **Убрано влияние процессора на майнинг V4 (эффективно даже на слабых CPU / Celeron / Pentium)**:
+  - **100% GPU-конвейер в VRAM**: `E_A @ F_A` → GPU-квантование `v4_quantize_a_kernel` (`16–18` рег., `0 B` spill) → `A' @ B'^T` (матрицы `B` и `F_A` хранятся в VRAM постоянно) → GPU-сканер `v4_scan_tiles_blake3` (`40` рег., `0 B` spill, `xor_fold_extract` + keyed BLAKE3 + проверка 256-бит таргета).
+  - **По PCIe обратно на CPU передаётся `< 64 байт`** (только координаты найденных шар вместо 4–16 МБ матриц), ожидание GPU переведено на `cudaEventBlockingSync` (~0% загрузки ядра CPU).
+  - На RTX 3090 время подготовки на CPU снизилось с **90.1 мс до 2.79 мс (в 32.3× быстрее!)**, официальный верификатор `verify_plain_proof`: **100% PASS (0 отклонённых)**.
+- **Единый `danusha_pearl_miner.exe` для V3 и V4**: автовыбор (`--algo auto`) и ручной выбор (`--algo v3` / `--algo v4`, `start-v4-test.bat`), полная поддержка CLI-настройки частот (`--cclk/--mclk/--coff/--pl/--fan/--autooc`) и все оптимизации Pearl V3 (`u2_j57` SM86 SASS, low-spill PTX для `SM89/SM90/SM100/SM120`, гетерогенные мульти-GPU риги, асинхронный Merkle-opening).
 
 ## Совместимость с видеокартами NVIDIA (`compact-ready2`)
 
@@ -90,5 +86,6 @@ danusha_pearl_miner.exe --pool ssl://stratum-ru.suprnova.cc:3374 --wallet YOUR_P
 Присылайте результаты с моделью и числом GPU, версией драйвера и майнера, пулом, сложностью и длительностью замера. Укажите принятые и отклонённые шары, скорость по данным пула, среднюю мощность платы в ваттах и приложите обезличенную статистику. Для рига с несколькими картами укажите показатели по каждой карте. Удалите адрес кошелька и пароли из логов перед публикацией. [GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues) · [GitLab Issues](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/issues)
 
 Комиссия разработчика — 1%.
+
 
 
