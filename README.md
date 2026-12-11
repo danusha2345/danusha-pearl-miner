@@ -6,8 +6,8 @@
 
 Перед распаковкой проверьте контрольную сумму архива:
 
-- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.17.zip SHA256` → `1844baf0af3e3bbbfeb1f9acd174a9a87d6eaab078276356039d98646af72fcc`
-- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.17.tar.gz` → `f3dc13c64b96990a766f8a86b4ea79168cdb8fad27c69156e47ac76683462bfa`
+- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.17.zip SHA256` → `397368a7f38bed8eb86c941467348f44dff8598457549587274c54b9b1800276`
+- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.17.tar.gz` → `695fb82fca0732894d7e19eb9c4027f687f074ed5d0e4749fe43a39083b18f24`
 
 ## Что нового в `0.1.0-test.17`
 
