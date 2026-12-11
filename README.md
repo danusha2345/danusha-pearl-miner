@@ -6,8 +6,8 @@
 
 Перед распаковкой проверьте контрольную сумму архива:
 
-- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.17.zip SHA256` → `397368a7f38bed8eb86c941467348f44dff8598457549587274c54b9b1800276`
-- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.17.tar.gz` → `695fb82fca0732894d7e19eb9c4027f687f074ed5d0e4749fe43a39083b18f24`
+- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.17.zip SHA256` → `35ecd7950c2f41b4ce13898ee78ff1e3542b667c4356fc6842d5119880f59502`
+- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.17.tar.gz` → `64ebfa15f69e07dbb140a5032a486802950269149d9319794f887a2c089f4afd`
 
 ## Что нового в `0.1.0-test.17`
 
@@ -20,6 +20,8 @@
   - **HTTP JSON API (`--api-port 4067` + `--api-control`)**: эндпоинт `/api/v1/stats` (хэшрейт, шары, температуры, кулеры, потребление, алгоритм) и `/api/v1/control` (`pause` / `resume` / `exit`).
   - **Фоновый режим `--yield-gpu`**: отслеживает другие GPU-приложения (игры, локальные LLM, рендер) и автоматически ставит майнинг на паузу за ~0.25 с, возвращаясь к работе после освобождения карты.
   - **Готовый `hiveos/h-stats.sh`**: нативная передача статистики по картам в дашборд HiveOS через HTTP JSON API.
+- **Проверенная совместимость Stratum API с 11 активными пулами Pearl (Windows + Linux)**:
+  - Suprnova, Kryptex, 2Miners, HeroMiners, AlphaPool, BaikalMine, JetSkiPool (`required_cert_version`), K1Pool, F2Pool (авто-`mining.subscribe`), unMineable (`--tls-insecure` для SSL `:4444`), GrandPool (`--agent`).
 - **Быстрый старт на Linux (Ubuntu / Debian / HiveOS)**:
   ```bash
   tar -xzf danusha-pearl-miner-linux-x64-test.17.tar.gz
