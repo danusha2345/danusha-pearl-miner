@@ -1,8 +1,8 @@
-# Danusha Pearl Miner (Windows x64 + Linux x64)
+﻿# Danusha Pearl Miner (Windows x64 + Linux x64)
 
 [🇷🇺 Русский](README.md) | [🇬🇧 English](README_EN.md) | 🇨🇳 **中文**
 
-**0.1.0-test.19** — 跨平台 **Pearl V3 + Pearl V4 (FP8 E4M3 / PIP-3)** GPU 挖矿软件，支持 **Windows x64** 与 **Linux x64**（Ubuntu 22.04/24.04+、Debian 12/13、Fedora、Arch、Mint、Pop!_OS、HiveOS 22.04+、WSL2），双端功能完全同步：
+**0.1.0-test.20** — 跨平台 **Pearl V3 + Pearl V4 (FP8 E4M3 / PIP-3)** GPU 挖矿软件，**Windows (`CUDA 13.5 / 12.8`) 与 Linux (`CUDA 13.3 / 12.8`, `GLIBC <= 2.35`) 双端均支持双 CUDA 自动调度**，已在 **2× RTX 3090** 上完成实机验证（V4 **776 GMAC/s**，V3 **989/989** 零拒绝，Web UI 与 `--yield-gpu` 正常）：
 - **统一支持 Pearl V3 + V4 (FP8 E4M3)**，自动识别矿池 `V3 ↔ V4` 切换（`cert_version` / `required_cert_version` / `quant` / `ancestor_header`）。
 - **旗舰融合内核 `v4_fp8_mma_128x128_k64_fused`**：显存 `dout` 零写入（在 SMEM 中融合完成 BLAKE3 与 256-bit 难度过滤），静态 SASS 审计确认在 **`sm_120` (RTX 50xx / RTX PRO Blackwell)、`sm_107` (Vera Rubin)、`sm_100` (B200)、`sm_103` (B300 Ultra) 和 `sm_89` (RTX 40xx Ada)** 上实现 **`0 LDL / 0 STL`**（零寄存器溢出）。
 - **智能自动调优 (`--tune` / `--retune`) + 磁盘缓存 (`danusha_tune.json`)**：启动时自动测试 4 种原生 FP8 内核并缓存最优结果，重启 0 ms 秒加载。
@@ -12,11 +12,11 @@
 
 > **早期测试版本提示**：目前硬件实测仅在 GeForce RTX 3090（Windows 与 Linux）上完成，仍有大量显卡型号与环境尚未验证，诚邀 **RTX 40xx / RTX 50xx (Blackwell)、Linux 矿机及 HiveOS** 用户参与测试反馈！
 
-请下载对应系统的压缩包（`Windows x64 .zip` 或 `Linux x64 .tar.gz`）及 `SHA256SUMS`：[GitHub 发布页](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.19) · [GitLab 发布页](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+请下载对应系统的压缩包（`Windows x64 .zip` 或 `Linux x64 .tar.gz`）及 `SHA256SUMS`：[GitHub 发布页](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.20) · [GitLab 发布页](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases/0.1.0-test.20)
 
 ### 校验 SHA-256
-- **Windows**：`certutil -hashfile danusha-pearl-miner-windows-x64-test.19.zip SHA256` → `105d4e8aca3484420b01bdd8f0d66e7e6f845b259dd5c6adc5167159546dd356`
-- **Linux**：`sha256sum danusha-pearl-miner-linux-x64-test.19.tar.gz` → `71950c232126f9c084a4fbb9d7bfd9a16aef3d6526538f568374258fb9a70d6c`
+- **Windows**：`certutil -hashfile danusha-pearl-miner-windows-x64-test.20.zip SHA256` → `968d16337a4cb9122d7e77eed4a4c39680108887156b8544dce98307c51d9679`
+- **Linux**：`sha256sum danusha-pearl-miner-linux-x64-test.20.tar.gz` → `e6f9d13e73d0bbccb7d71c28581267d7caecee576306beb80c0760df6e2c81fe`
 
 ## 快速开始
 
@@ -29,7 +29,7 @@ danusha_pearl_miner.exe --algo v4 --tune --v4-m 1024 --v4-n 1024 --v4-batches 5
 
 ### Linux x64（`GLIBC <= 2.35`，仅 3.3 MB，无需安装 CUDA Toolkit 或额外 Python 包）
 ```bash
-tar -xzf danusha-pearl-miner-linux-x64-test.19.tar.gz
+tar -xzf danusha-pearl-miner-linux-x64-test.20.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner --list-devices
 ./danusha-pearl-miner --algo auto --pool ssl://stratum-ru.suprnova.cc:3374 --pool ssl://prl.kryptex.network:8048 --wallet YOUR_PRL_ADDRESS --worker rig01 -d all --api-port 4067 --api-control --max-temp 80
@@ -55,13 +55,13 @@ cd danusha-pearl-miner-linux-x64
 
 ## 招募测试者！欢迎在 GitHub Issues 提交报告
 
-欢迎使用 **RTX 50xx / RTX 40xx / Linux / HiveOS / 低配 CPU** 机器测试 **`0.1.0-test.19`** 并在 **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)** 反馈：
+欢迎使用 **RTX 50xx / RTX 40xx / Linux / HiveOS / 低配 CPU** 机器测试 **`0.1.0-test.20`** 并在 **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)** 反馈：
 
 ```text
 - GPU 型号与数量：例如 1x RTX 5090 / 2x RTX 4090 / 4x RTX 5070 Ti
 - CPU 与内存：例如 Intel Celeron G6900 / Ryzen 5 5600, 16 GB
 - 系统与驱动：例如 Ubuntu 24.04 / Windows 11, 572.xx / 621.xx
-- 矿机软件版本：0.1.0-test.19
+- 矿机软件版本：0.1.0-test.20
 - 超频参数：--cclk / --mclk / --coff / --pl（或默认）
 - Pearl V3（矿池、难度、时长）：算力 (TH/s)、功耗 (W)、温度 (°C)、份额 A/S/R
 - Pearl V4（--algo v4 --tune）：SUMMARY 输出行（GMAC/s, avg_prep, verify_plain_proof）

@@ -1,8 +1,8 @@
-# Danusha Pearl Miner (Windows x64 + Linux x64)
+﻿# Danusha Pearl Miner (Windows x64 + Linux x64)
 
 [🇷🇺 Русский](README.md) | 🇬🇧 **English** | [🇨🇳 中文](README_ZH.md)
 
-**0.1.0-test.19** — cross-platform **Pearl V3 + Pearl V4 (FP8 E4M3 / PIP-3)** GPU miner for **Windows x64** and **Linux x64** (Ubuntu 22.04/24.04+, Debian 12/13, Fedora, Arch, Mint, Pop!_OS, HiveOS 22.04+, WSL2) with **full Windows/Linux feature parity**:
+**0.1.0-test.20** — cross-platform **Pearl V3 + Pearl V4 (FP8 E4M3 / PIP-3)** GPU miner with **Dual-CUDA auto-dispatch on BOTH Windows (`13.5 / 12.8`) and Linux (`13.3 / 12.8`, `GLIBC <= 2.35`)** — live-verified on **2× RTX 3090 (776 GMAC/s V4, 989/989 V3 shares, live Web UI & `--yield-gpu`, 0 rejected)**:
 - **Unified Pearl V3 + V4 (FP8 E4M3)** with automatic `V3 ↔ V4` pool switching (`cert_version` / `required_cert_version` / `quant` / `ancestor_header`).
 - **Flagship `v4_fp8_mma_128x128_k64_fused` kernel**: `0 bytes` of `dout` written to VRAM (fused SMEM BLAKE3 + 256-bit target scan), static SASS verified **`0 LDL / 0 STL`** (zero register spill) across **`sm_120` (RTX 50xx / RTX PRO Blackwell), `sm_107` (Vera Rubin), `sm_100` (B200), `sm_103` (B300 Ultra), and `sm_89` (RTX 40xx Ada)**.
 - **Smart Auto-Tuner (`--tune` / `--retune`)** with disk cache (`danusha_tune.json`) — benchmarks 4 native FP8 kernel variants and loads the fastest in 0 ms on restart.
@@ -12,11 +12,11 @@
 
 > **Early Test Build**: Hardware testing so far has been conducted on GeForce RTX 3090 (Windows & Linux). Much is still untested on other GPUs — we need live test reports from **RTX 40xx / RTX 50xx (Blackwell), Linux rigs, and HiveOS**!
 
-Download the archive for your OS (`Windows x64 .zip` or `Linux x64 .tar.gz`) and `SHA256SUMS`: [GitHub Release](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.19) · [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+Download the archive for your OS (`Windows x64 .zip` or `Linux x64 .tar.gz`) and `SHA256SUMS`: [GitHub Release](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.20) · [GitLab Release](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases/0.1.0-test.20)
 
 ### Verify SHA-256 Checksums
-- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.19.zip SHA256` → `105d4e8aca3484420b01bdd8f0d66e7e6f845b259dd5c6adc5167159546dd356`
-- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.19.tar.gz` → `71950c232126f9c084a4fbb9d7bfd9a16aef3d6526538f568374258fb9a70d6c`
+- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.20.zip SHA256` → `968d16337a4cb9122d7e77eed4a4c39680108887156b8544dce98307c51d9679`
+- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.20.tar.gz` → `e6f9d13e73d0bbccb7d71c28581267d7caecee576306beb80c0760df6e2c81fe`
 
 ## Quick Start
 
@@ -29,7 +29,7 @@ danusha_pearl_miner.exe --algo v4 --tune --v4-m 1024 --v4-n 1024 --v4-batches 5
 
 ### Linux x64 (`GLIBC <= 2.35`, 3.3 MB — no CUDA Toolkit or pip packages required)
 ```bash
-tar -xzf danusha-pearl-miner-linux-x64-test.19.tar.gz
+tar -xzf danusha-pearl-miner-linux-x64-test.20.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner --list-devices
 ./danusha-pearl-miner --algo auto --pool ssl://stratum-ru.suprnova.cc:3374 --pool ssl://prl.kryptex.network:8048 --wallet YOUR_PRL_ADDRESS --worker rig01 -d all --api-port 4067 --api-control --max-temp 80
@@ -55,13 +55,13 @@ cd danusha-pearl-miner-linux-x64
 
 ## Testers Needed! Report Results in GitHub Issues
 
-Please test **`0.1.0-test.19`** on **RTX 50xx / RTX 40xx / Linux / HiveOS / weak-CPU rigs** and post a report in **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)**:
+Please test **`0.1.0-test.20`** on **RTX 50xx / RTX 40xx / Linux / HiveOS / weak-CPU rigs** and post a report in **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)**:
 
 ```text
 - GPU(s): e.g. 1x RTX 5090 / 2x RTX 4090 / 4x RTX 5070 Ti
 - CPU & RAM: e.g. Intel Celeron G6900 / Ryzen 5 5600, 16 GB
 - OS & NVIDIA Driver: e.g. Ubuntu 24.04 / Windows 11, 572.xx / 621.xx
-- Miner Version: 0.1.0-test.19
+- Miner Version: 0.1.0-test.20
 - OC Settings: --cclk / --mclk / --coff / --pl (or stock)
 - Pearl V3 (pool, diff, duration): hashrate (TH/s), power (W), temp (°C), shares A/S/R
 - Pearl V4 (--algo v4 --tune): SUMMARY line (GMAC/s, avg_prep, verify_plain_proof)
