@@ -1,5 +1,7 @@
 # Danusha Pearl Miner (Windows x64 + Linux x64)
 
+🇷🇺 **Русский** | [🇬🇧 English](README_EN.md) | [🇨🇳 中文](README_ZH.md)
+
 **0.1.0-test.19** — кроссплатформенный майнер **Pearl V3 + форк Pearl V4 (FP8 E4M3 / PIP-3)** с **полным паритетом Windows x64 и Linux x64 (Ubuntu 22.04/24.04+, Debian 12/13, Fedora, Arch, Mint, Pop!_OS, HiveOS 22.04+, WSL2)**: **гибридный отказоустойчивый failover на всех соединениях**, **2×-reuse ядро `v4_fp8_mma_128x128_k64_fused` (`0/0` spill на `sm_120`, `sm_107`, `sm_100`, `sm_103`, `sm_89`)**, **автотюнер `--tune` / `--retune` с дисковым кэшем `danusha_tune.json`**, **встроенный Web UI + HTTP JSON API (`--api-port 4067` + `--api-control`)**, **Multi-GPU Stratum V3/V4**, **`--yield-gpu`**, **термозащита `--max-temp` + GPU Watchdog (`--watchdog`)**, **динамические параметры PIP-3 (`m/n/k/target`)**, **совместимость с 11/11 активных пулов Pearl**, **CUDA Graphs** и **автовыбор CUDA (`13.5` / `12.8`)**. Аппаратные испытания базовой ветки проведены на GeForce RTX 3090 под Windows и Linux. Нужны живые замеры с RTX 40xx / RTX 50xx (Blackwell), Linux-ригов и HiveOS.
 
 Скачайте архив для своей ОС (`Windows x64 .zip` или `Linux x64 .tar.gz`) и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.19) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
