@@ -1,30 +1,28 @@
 # Danusha Pearl Miner (Windows x64 + Linux x64)
 
-**0.1.0-test.18** — кроссплатформенный майнер **Pearl V3 + форк Pearl V4 (FP8 E4M3 / PIP-3)** с **полным паритетом Windows x64 и Linux x64 (Ubuntu 22.04/24.04+, Debian 12/13, Fedora, Arch, Mint, Pop!_OS, HiveOS 22.04+, WSL2)**: **новое 2×-reuse ядро `v4_fp8_mma_128x128_k64_fused` (`0/0` spill на `sm_120`, `sm_107`, `sm_100`, `sm_103`, `sm_89`)**, **автотюнер `--tune` / `--retune` с дисковым кэшем `danusha_tune.json`**, **встроенный Web UI + HTTP JSON API (`--api-port 4067` + `--api-control`)**, **Multi-GPU Stratum V3/V4**, **Pool Failover**, **`--yield-gpu`**, **термозащита `--max-temp` + GPU Watchdog (`--watchdog`)**, **динамические параметры PIP-3 (`m/n/k/target`)**, **совместимость с 11/11 активных пулов Pearl**, **CUDA Graphs** и **автовыбор CUDA (`13.5` / `12.8`)**. Аппаратные испытания базовой ветки проведены на GeForce RTX 3090 под Windows и Linux. Нужны живые замеры с RTX 40xx / RTX 50xx (Blackwell), Linux-ригов и HiveOS.
+**0.1.0-test.19** — кроссплатформенный майнер **Pearl V3 + форк Pearl V4 (FP8 E4M3 / PIP-3)** с **полным паритетом Windows x64 и Linux x64 (Ubuntu 22.04/24.04+, Debian 12/13, Fedora, Arch, Mint, Pop!_OS, HiveOS 22.04+, WSL2)**: **гибридный отказоустойчивый failover на всех соединениях**, **2×-reuse ядро `v4_fp8_mma_128x128_k64_fused` (`0/0` spill на `sm_120`, `sm_107`, `sm_100`, `sm_103`, `sm_89`)**, **автотюнер `--tune` / `--retune` с дисковым кэшем `danusha_tune.json`**, **встроенный Web UI + HTTP JSON API (`--api-port 4067` + `--api-control`)**, **Multi-GPU Stratum V3/V4**, **`--yield-gpu`**, **термозащита `--max-temp` + GPU Watchdog (`--watchdog`)**, **динамические параметры PIP-3 (`m/n/k/target`)**, **совместимость с 11/11 активных пулов Pearl**, **CUDA Graphs** и **автовыбор CUDA (`13.5` / `12.8`)**. Аппаратные испытания базовой ветки проведены на GeForce RTX 3090 под Windows и Linux. Нужны живые замеры с RTX 40xx / RTX 50xx (Blackwell), Linux-ригов и HiveOS.
 
-Скачайте архив для своей ОС (`Windows x64 .zip` или `Linux x64 .tar.gz`) и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.18) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+Скачайте архив для своей ОС (`Windows x64 .zip` или `Linux x64 .tar.gz`) и файл контрольных сумм `SHA256SUMS`. [Релиз на GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases/tag/0.1.0-test.19) · [Релиз на GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
 Перед распаковкой проверьте контрольную сумму архива:
 
-- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.18.zip SHA256` → `dccd7f945c70aeb4fca4460640f2da40c03de2e0adee12606b1fc25012925347`
-- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.18.tar.gz` → `2d80d92277c142847df17c648b932c8672793666272e644f4eb9dd43eb69e8dd`
+- **Windows**: `certutil -hashfile danusha-pearl-miner-windows-x64-test.19.zip SHA256` → `105d4e8aca3484420b01bdd8f0d66e7e6f845b259dd5c6adc5167159546dd356`
+- **Linux**: `sha256sum danusha-pearl-miner-linux-x64-test.19.tar.gz` → `71950c232126f9c084a4fbb9d7bfd9a16aef3d6526538f568374258fb9a70d6c`
 
-## Что нового в `0.1.0-test.18`
+## Что нового в `0.1.0-test.19`
 
-- **Новое флагманское FP8-ядро `v4_fp8_mma_128x128_k64_fused` (`0/0` spill на ВСЕХ архитектурах)**:
-  - Вдвое снижен трафик чтения матриц `A` и `B` из VRAM (оптимально для **RTX 5090 / RTX PRO Blackwell / B200 / B300 / Vera Rubin**), `0 байт` записи `dout` в VRAM (BLAKE3-сканер встроен в SMEM).
-  - Статический SASS-аудит подтвердил **`LDL=0 / STL=0`** сразу на **`sm_120`, `sm_107`, `sm_100`, `sm_103` и `sm_89`**.
-- **Умный автотюнер `--tune` / `--retune` с кэшированием на диск (`danusha_tune.json`)**:
-  - Автоматически прогоняет 4 нативных FP8-варианта (`128x64_k64_fused`, `64x64_k32+scan`, `128x64_k64+scan`, `128x128_k64_fused`), сохраняет победителя в `danusha_tune.json` по `(CC, DLL, M×N×K)` и при перезапуске рига загружает его мгновенно (0 мс).
-- **Полный паритет Windows x64 и Linux x64 + встроенный Web UI**:
-  - **Встроенный Web-дашборд** на `http://127.0.0.1:4067/` (при `--api-port 4067`): live-таблица карт, хэшрейт, ватты, температуры, кулеры, шары и кнопки `Pause / Resume` (`--api-control`).
-  - **Multi-GPU Stratum V4**, **Pool Failover** (несколько `--pool`), фоновый **`--yield-gpu`**, термозащита **`--max-temp <C>`** (автопауза с гистерезисом 5°C) и **GPU Watchdog (`--watchdog 90`)** теперь работают **и на Windows, и на Linux**.
-- **Динамический PIP-3 Stratum V4 + совместимость с 11/11 пулов Pearl**:
-  - Поддержка динамических `m`, `n`, `k` и пулового `target` из `mining.notify`, двустороннее переключение `V3 ↔ V4`.
-  - Проверен живой Stratum-handshake на 11 пулах: **Suprnova, Kryptex, 2Miners, HeroMiners, AlphaPool, BaikalMine, JetSkiPool (`required_cert_version`), K1Pool, F2Pool (авто-`mining.subscribe`), unMineable (`--tls-insecure`), GrandPool (`--agent`)**.
+- **Отказоустойчивый 1% Dev-Fee Failover на Windows и Linux (V3 + V4)**:
+  - Автоматическая цепочка резервирования `Suprnova → Kryptex → 2Miners → пул пользователя` (неблокирующая: при недоступности dev-пулов майнинг пользователя не тормозит, долг прощается).
+  - Единый точный учёт 1% как на Windows, так и на Linux (V3 и V4).
+- **Все ключевые возможности `0.1.0-test.18`–`0.1.0-test.19` на Windows и Linux**:
+  - Новое флагманское FP8-ядро `v4_fp8_mma_128x128_k64_fused` (`LDL=0 / STL=0` на `sm_120`, `sm_107`, `sm_100`, `sm_103`, `sm_89`).
+  - Автотюнер `--tune` / `--retune` с дисковым кэшем `danusha_tune.json`.
+  - Встроенный Web-дашборд (`http://127.0.0.1:4067/`), `--yield-gpu`, `--max-temp`, `--watchdog`, Pool Failover и совместимость с **11/11 пулов Pearl**.
+- **В разработке (ищем тестеров!)**:
+  - **Экспериментальные бэкенды AMD (ROCm/HIP: RDNA 4 / RDNA 3 / CDNA 3–4) и Intel Arc (Battlemage Xe2 / SYCL)** для Pearl V4 уже написаны (архитектура и ядра готовы, бинарники ещё не включены в этот релиз до первых живых тестов). Если у вас есть **RX 9070 XT / RX 7900 XTX / Intel Arc B580–B770** и желание потестировать первую сборку — отпишитесь в Issues!
 - **Быстрый старт на Linux (`GLIBC <= 2.35`, 3.3 МБ)**:
   ```bash
-  tar -xzf danusha-pearl-miner-linux-x64-test.18.tar.gz
+  tar -xzf danusha-pearl-miner-linux-x64-test.19.tar.gz
   cd danusha-pearl-miner-linux-x64
   ./danusha-pearl-miner --algo auto --pool ssl://stratum-ru.suprnova.cc:3374 --pool ssl://prl.kryptex.network:8048 --wallet YOUR_PRL_ADDRESS --worker rig01 -d all --api-port 4067 --api-control --max-temp 80
   # Тест форка Pearl V4 (FP8) с автотюнером:
@@ -91,7 +89,7 @@ danusha_pearl_miner.exe --pool ssl://stratum-ru.suprnova.cc:3374 --wallet YOUR_P
 
 ## Нужны тесты! Присылайте отчёты в Issues
 
-Просим всех владельцев **RTX 50xx (Blackwell)**, **RTX 40xx (Ada)**, **RTX 30xx**, **Linux-ригов (Ubuntu / Debian / HiveOS)** и систем со **слабыми CPU** (Celeron / Pentium / Athlon) протестировать **`0.1.0-test.18`** и оставить отчёт в **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)** (или [GitLab Issues](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/issues)) — это поможет дожать производительность и энергоэффективность под каждую линейку карт.
+Просим всех владельцев **RTX 50xx (Blackwell)**, **RTX 40xx (Ada)**, **RTX 30xx**, **Linux-ригов (Ubuntu / Debian / HiveOS)** и систем со **слабыми CPU** (Celeron / Pentium / Athlon) протестировать **`0.1.0-test.19`** и оставить отчёт в **[GitHub Issues](https://github.com/danusha2345/danusha-pearl-miner/issues/new)** (или [GitLab Issues](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/issues)) — это поможет дожать производительность и энергоэффективность под каждую линейку карт.
 
 Что желательно прогнать:
 1. **Pearl V3 на пуле** (`danusha_pearl_miner.exe --pool ...`) — 5–10 минут, чтобы увидеть стабильный хэшрейт, шары и потребление.
@@ -106,7 +104,7 @@ danusha_pearl_miner.exe --pool ssl://stratum-ru.suprnova.cc:3374 --wallet YOUR_P
 - GPU (модель и количество): например, 1x RTX 5090 / 2x RTX 4090 / 4x RTX 5070 Ti
 - CPU и ОЗУ: например, Intel Celeron G6900 / Ryzen 5 5600, 16 ГБ
 - ОС и драйвер NVIDIA: например, Windows 11, 572.xx
-- Версия майнера: 0.1.0-test.18
+- Версия майнера: 0.1.0-test.19
 - Настройки разгона/андервольта: --cclk / --mclk / --coff / --pl (или сток)
 - Pearl V3 (пул, сложность, длительность): хэшрейт (TH/s), мощность (Вт), температура (°C), шары A/S/R
 - Pearl V4 (`--algo v4` / `start-v4-test.bat`): вывод строки SUMMARY (GMAC/s, avg_cpu_prep, verify_plain_proof)
