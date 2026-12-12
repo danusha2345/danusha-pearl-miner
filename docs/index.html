@@ -74,7 +74,7 @@
     </div>
 
     <!-- GPU Selector Strip -->
-    <div class="flex gap-1.5 overflow-x-auto pb-1" id="gpuTabs"></div>
+    <div class="flex flex-wrap gap-1.5" id="gpuTabs"></div>
 
     <!-- Controls Panel -->
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
@@ -1237,9 +1237,10 @@
       if (document.activeElement !== $("prlPriceInput")) $("prlPriceInput").value = state.prlPriceUsd;
       if (document.activeElement !== $("fxInput")) $("fxInput").value = state.fx;
       const prlRubStr = `≈ ${(state.prlPriceUsd * state.fx).toFixed(1)} ₽`;
+      const filteredSrc = (state.rateSources || []).filter(s => isRu || s !== "ЦБ РФ");
       const srcStr = state.ratesModified
         ? (isRu ? "изменено вручную" : "manual edit")
-        : ((state.rateSources && state.rateSources.length) ? `Live: ${state.rateSources.join(" + ")}` : (isRu ? "кэш сайтов" : "cached"));
+        : (filteredSrc.length ? `Live: ${filteredSrc.join(" + ")}` : (isRu ? "кэш сайтов" : "cached"));
       $("rateStatus").textContent = isRu ? `${prlRubStr} · ${srcStr}` : `PRL $${state.prlPriceUsd} · ${srcStr}`;
       $("revRubBadge").textContent = isRu
         ? `≈ ${(getRevPerUnit() * state.fx).toFixed(2)} ₽/${getUnitSpeed()}`
