@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>danusha Pearl Miner — Power, Efficiency &amp; Profitability Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --card: #121826;
+      --border: #243047;
+      --foreground: #e6edf7;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #cbd5e1;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #fbbf24;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #64748b;
+        --code-foreground: #1e293b;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --success: #16a34a;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #2563eb;
+        --chart-2: #d97706;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  </style>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    svg text { user-select: none; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4 min-w-0">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+      <div>
+        <h1 id="txtTitle" class="text-lg sm:text-xl font-semibold tracking-tight">danusha Pearl Miner — Мощность vs Прибыльность и Эффективность</h1>
+        <p id="txtSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Реальные замеры видеокарт. Ведите мышкой по графику — точка плавно скользит по кривой с пересчётом всех параметров.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
+          <button id="btnLangRu" class="px-2.5 py-1 font-medium transition">RU</button>
+          <button id="btnLangEn" class="px-2.5 py-1 font-medium transition border-l border-[var(--border)]">EN</button>
+        </div>
+        <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
+          <button id="btnAlgoV3" class="px-3 py-1 font-medium transition">Pearl V3 (INT7)</button>
+          <button id="btnAlgoV4" class="px-3 py-1 font-medium transition border-l border-[var(--border)]">Pearl V4 (FP8)</button>
+        </div>
+        <div id="curSwitchWrap" class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
+          <button id="btnCurRub" class="px-2.5 py-1 font-medium transition">₽ / сут</button>
+          <button id="btnCurUsd" class="px-2.5 py-1 font-medium transition border-l border-[var(--border)]">$ / сут</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GPU Selector Strip -->
+    <div class="flex gap-1.5 overflow-x-auto pb-1" id="gpuTabs"></div>
+
+    <!-- Controls Panel -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <!-- Electricity tariff (1-zone or 2-zone Day/Night 16h/8h) -->
+        <div class="space-y-1 lg:col-span-2">
+          <div class="flex items-center justify-between gap-1">
+            <label for="tariffInput" class="text-[var(--muted-foreground)] font-medium">
+              <span id="lblTariff">Тариф</span> (<span id="tariffUnitLabel" class="font-mono">₽/кВт·ч</span>)
+            </label>
+            <div class="inline-flex rounded border border-[var(--border)] overflow-hidden text-[11px]">
+              <button id="btnZone1" class="px-1.5 py-0.5 font-medium transition">1-зона</button>
+              <button id="btnZone2" class="px-1.5 py-0.5 font-medium border-l border-[var(--border)] transition">День/Ночь</button>
+            </div>
+          </div>
+          <div id="zone1Box" class="flex items-center gap-2">
+            <input id="tariffInput" type="number" step="0.01" min="0" max="100" value="7.88"
+              class="w-24 px-2 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-sm focus:outline-none focus:border-[var(--primary)]" />
+            <input id="tariffRange" type="range" min="0" max="50" step="0.1" value="7.88"
+              class="flex-1 accent-[var(--primary)] min-w-0" />
+          </div>
+          <div id="zone2Box" class="hidden space-y-1">
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-md px-1.5 py-1">
+                <span class="text-[11px] text-[var(--muted-foreground)]">☀16h</span>
+                <input id="tariffDayInput" type="number" step="0.01" min="0" max="100" value="9.02"
+                  class="w-full bg-transparent font-mono tabular-nums text-xs focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-1 bg-[var(--background)] border border-[var(--border)] rounded-md px-1.5 py-1">
+                <span class="text-[11px] text-[var(--muted-foreground)]">🌙8h</span>
+                <input id="tariffNightInput" type="number" step="0.01" min="0" max="100" value="4.92"
+                  class="w-full bg-transparent font-mono tabular-nums text-xs focus:outline-none" />
+              </div>
+            </div>
+            <div id="zone2Avg" class="text-[11px] font-mono text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+
+        <!-- PRL Price ($) + Live Reset -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <label for="prlPriceInput" id="lblPrlPrice" class="text-[var(--muted-foreground)] font-medium">Курс PRL ($)</label>
+            <div class="flex items-center gap-1.5">
+              <button id="resetRatesBtn" class="hidden text-[11px] text-[var(--warning)] hover:underline font-medium" title="Вернуть курс и доходность с сайтов">↺ Сбросить</button>
+              <button id="refreshRatesBtn" class="text-[11px] text-[var(--primary)] hover:underline font-medium" title="Обновить курсы с сайтов">↻</button>
+            </div>
+          </div>
+          <input id="prlPriceInput" type="number" step="0.01" min="0.01" max="1000" value="1.45"
+            class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-sm focus:outline-none focus:border-[var(--primary)]" />
+          <div id="rateStatus" class="text-[10px] text-[var(--muted-foreground)] truncate"></div>
+        </div>
+
+        <!-- Revenue per TH/s or TMAC/s -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="revInput" id="revLabel" class="text-[var(--muted-foreground)] font-medium">Доход V3 ($/TH/s/сут)</label>
+            <span id="revRubBadge" class="font-mono text-[10px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <input id="revInput" type="number" step="0.0005" min="0.0001" max="10" value="0.0163"
+            class="w-full px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-sm focus:outline-none focus:border-[var(--primary)]" />
+          <div id="fxInlineWrap" class="flex items-center justify-start gap-2 pt-0.5">
+            <label for="fxInput" class="text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">Курс доллара (ЦБ):</label>
+            <input id="fxInput" type="number" step="0.1" min="1" max="1000" value="95"
+              class="w-20 px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-xs text-right focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+        </div>
+
+        <!-- PSU Efficiency -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="psuInput" id="lblPsu" class="text-[var(--muted-foreground)] font-medium">КПД БП (%)</label>
+            <span id="psuBadge" class="font-mono text-[var(--muted-foreground)]">92%</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="psuInput" type="number" step="1" min="70" max="100" value="92"
+              class="w-16 px-2 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-sm focus:outline-none focus:border-[var(--primary)]" />
+            <input id="psuRange" type="range" min="75" max="100" step="1" value="92"
+              class="flex-1 accent-[var(--primary)] min-w-0" />
+          </div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">Bronze ~87% · Gold ~91% · Plat ~93%</div>
+        </div>
+      </div>
+
+      <!-- Tariff Presets (dynamically switched between RU & EN) -->
+      <div id="presetsWrap" class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[var(--border)] text-xs"></div>
+    </div>
+
+    <!-- Main Chart Card -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+      <!-- Top Status Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="gpuTitle" class="text-sm font-semibold"></span>
+          <span id="gpuMeta" class="text-[var(--muted-foreground)]"></span>
+          <span id="bendBadge" class="px-2 py-0.5 rounded-full font-medium"></span>
+        </div>
+        <div class="text-[var(--muted-foreground)] flex flex-wrap items-center gap-2.5">
+          <span id="lockStatus"></span>
+          <div class="inline-flex rounded border border-[var(--border)] overflow-hidden text-[11px]">
+            <button id="btnScaleZoom" class="px-2 py-0.5 font-medium transition">Зум</button>
+            <button id="btnScaleZero" class="px-2 py-0.5 font-medium border-l border-[var(--border)] transition">От 0</button>
+          </div>
+          <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <input id="showEffToggle" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span id="effToggleLabel">Линия TH/W</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Hover / Cursor Readout Bar -->
+      <div id="liveBar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs tabular-nums">
+        <div>
+          <div class="text-[var(--muted-foreground)] flex items-center gap-1">
+            <span id="lblPoint">Точка</span>
+            <span id="ptKindBadge" class="px-1.5 py-0.2 rounded text-[11px] font-medium"></span>
+          </div>
+          <div id="rdClock" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="lblPower" class="text-[var(--muted-foreground)]">Мощность (карта / розетка)</div>
+          <div id="rdPower" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="rdHashLabel" class="text-[var(--muted-foreground)]">Хэшрейт V3</div>
+          <div id="rdHash" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="lblEff" class="text-[var(--muted-foreground)]">Эффективность</div>
+          <div id="rdEff" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="lblGrossElec" class="text-[var(--muted-foreground)]">Грязный / Розетка</div>
+          <div id="rdGrossElec" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="lblNetDay" class="text-[var(--muted-foreground)]">Чистая прибыль / сут</div>
+          <div id="rdNetDay" class="font-mono font-bold text-sm mt-0.5">—</div>
+        </div>
+        <div>
+          <div id="lblNetMon" class="text-[var(--muted-foreground)]">Чистая / мес (30д)</div>
+          <div id="rdNetMon" class="font-mono font-semibold text-sm mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Chart Container -->
+      <div class="relative w-full overflow-x-auto" id="chartWrap">
+        <svg id="chartSvg" viewBox="0 0 920 380" class="w-full h-auto min-w-[600px] block cursor-crosshair touch-none"></svg>
+        <div id="floatingTip" class="pointer-events-none hidden absolute z-10 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs tabular-nums min-w-[195px]"></div>
+      </div>
+
+      <!-- Selected Point Command + V4 Note -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 text-xs">
+        <div class="lg:col-span-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-[var(--muted-foreground)] mb-1 flex flex-wrap items-center gap-2">
+              <span id="lblCmdFlags">Флаги запуска <code class="font-mono">danusha</code> для точки</span>
+              <b id="cmdPtLabel" class="text-[var(--foreground)] font-mono"></b>
+              <span id="hwRuleBadge" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[11px] font-mono"></span>
+              <span id="gpuBiosNote" class="text-[var(--warning)] font-medium hidden"></span>
+            </div>
+            <code id="cmdOutput" class="block font-mono text-xs break-all text-[var(--code-foreground)]"></code>
+            <div id="coffSafetyHint" class="text-[11px] text-[var(--muted-foreground)] mt-1"></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="resetOptBtn" class="hidden px-2.5 py-1.5 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] font-medium transition">
+              ↺ ★
+            </button>
+            <button id="copyCmdBtn" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">
+              Копировать
+            </button>
+          </div>
+        </div>
+
+        <div id="v4Box" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-medium flex items-center justify-between">
+            <span id="lblV4Title">Pearl V4 (FP8) — реальный замер</span>
+            <span id="lblV4Mem" class="text-[var(--muted-foreground)] font-mono">mclk=stock</span>
+          </div>
+          <div id="v4Stats" class="font-mono text-[var(--muted-foreground)] leading-relaxed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All-GPUs Comparison Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold"><span id="lblTblTitle">Сравнение видеокарт при тарифе</span> <span id="tblTariffLabel" class="font-mono text-[var(--primary)]"></span></h2>
+        <span id="lblTblHint" class="text-xs text-[var(--muted-foreground)]">Кликните по строке, чтобы открыть кривую этой карты</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse tabular-nums">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th id="thGpu" class="py-2 pr-3 font-medium">Видеокарта</th>
+              <th id="thStock" class="py-2 px-2 font-medium">Сток</th>
+              <th id="thOpt" class="py-2 px-2 font-medium">Режим</th>
+              <th id="thSpeed" class="py-2 px-2 font-medium">Скорость / Вт</th>
+              <th id="thPeakEff" class="py-2 px-2 font-medium">Пик КПД</th>
+              <th id="thNetStock" class="py-2 px-2 font-medium text-right">Чистый / сут (сток)</th>
+              <th id="thNetOpt" class="py-2 px-2 font-medium text-right">Чистый / сут (выбр.)</th>
+              <th id="thDiff" class="py-2 px-2 font-medium text-right">Выгода к стоку</th>
+              <th id="thBend" class="py-2 pl-2 font-medium text-center">Перелом</th>
+            </tr>
+          </thead>
+          <tbody id="compBody" class="divide-y divide-[var(--border)]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Summary Note -->
+    <div id="footerNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed px-1"></div>
+  </div>
+
+  <script>
+    // 100% real measured curves (V3 + V4)
+    const GPUS = [
+      {
+        id: "rtx5090", name: "RTX 5090", arch: "Blackwell · 32 GB GDDR7 · 575 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2767, mem: 13801, ths: 431.21, w: 528.2, temp: 51 },
+        curve: [
+          { sm: 1400, ths: 219.17, w: 177.0, temp: 46 },
+          { sm: 1600, ths: 251.91, w: 218.0, temp: 48 },
+          { sm: 1850, ths: 287.78, w: 252.5, temp: 50 },
+          { sm: 2100, ths: 327.24, w: 298.3, temp: 52 },
+          { sm: 2350, ths: 367.08, w: 352.8, temp: 53 },
+          { sm: 2600, ths: 405.69, w: 413.9, temp: 54 }
+        ],
+        v4Stock: { sm: 2874, ths: 203.46, w: 494.7, temp: 51 },
+        v4Curve: [
+          { sm: 1406, ths: 98.12, w: 181.3, temp: 41 },
+          { sm: 1597, ths: 112.15, w: 206.0, temp: 42 },
+          { sm: 1845, ths: 129.50, w: 239.6, temp: 43 },
+          { sm: 2105, ths: 146.82, w: 281.5, temp: 44 },
+          { sm: 2339, ths: 163.98, w: 317.0, temp: 45 },
+          { sm: 2574, ths: 180.41, w: 373.1, temp: 46 }
+        ]
+      },
+      {
+        id: "rtxpro6000", name: "RTX PRO 6000 Max-Q", arch: "Blackwell WS · 96 GB GDDR7 · 300 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2016, mem: 13365, ths: 349.29, w: 286.0, temp: 42 },
+        curve: [
+          { sm: 1395, ths: 244.36, w: 157.2, temp: 60 },
+          { sm: 1597, ths: 279.39, w: 175.5, temp: 60 },
+          { sm: 1845, ths: 319.06, w: 205.2, temp: 60 },
+          { sm: 2092, ths: 365.43, w: 278.8, temp: 60 },
+          { sm: 2161, ths: 372.96, w: 285.4, temp: 52 }
+        ],
+        v4Stock: { sm: 2016, ths: 224.09, w: 300.0, temp: 42 },
+        v4Curve: [
+          { sm: 2200, ths: 238.59, w: 300.0, temp: 66 }
+        ]
+      },
+      {
+        id: "rtx4090", name: "RTX 4090", arch: "Ada · 24 GB GDDR6X · 450 W",
+        mclkLock: 810, coff: 200,
+        stock: { sm: 2820, mem: 10251, ths: 335.60, w: 415.4, temp: 75 },
+        curve: [
+          { sm: 1455, ths: 175.74, w: 137.5, temp: 52 },
+          { sm: 1650, ths: 198.89, w: 155.0, temp: 54 },
+          { sm: 1905, ths: 229.27, w: 179.3, temp: 57 },
+          { sm: 2160, ths: 259.70, w: 207.6, temp: 59 },
+          { sm: 2400, ths: 288.33, w: 220.0, temp: 61 },
+          { sm: 2655, ths: 318.50, w: 272.1, temp: 66 }
+        ],
+        v4Stock: { sm: 2793, ths: 166.65, w: 419.9, temp: 67 },
+        v4Curve: [
+          { sm: 1455, ths: 87.02, w: 179.6, temp: 52 },
+          { sm: 1650, ths: 98.66, w: 202.7, temp: 53 },
+          { sm: 1905, ths: 113.90, w: 228.0, temp: 54 },
+          { sm: 2160, ths: 129.13, w: 251.2, temp: 57 },
+          { sm: 2400, ths: 143.47, w: 277.9, temp: 58 },
+          { sm: 2655, ths: 158.66, w: 326.2, temp: 61 }
+        ]
+      },
+      {
+        id: "l40s", name: "NVIDIA L40S", arch: "Ada Server · 48 GB GDDR6 ECC · 350 W",
+        mclkLock: 0, coff: 0,
+        biosNoteRu: "Серверный BIOS L40S: память фиксирована на 9001 MHz, работает только --cclk",
+        biosNoteEn: "L40S datacenter BIOS: memory locked at 9001 MHz, only --cclk is supported",
+        stock: { sm: 2366, mem: 9001, ths: 315.10, w: 341.1, temp: 47 },
+        curve: [
+          { sm: 1305, ths: 174.82, w: 181.2, temp: 48 },
+          { sm: 1500, ths: 200.60, w: 199.9, temp: 49 },
+          { sm: 1755, ths: 234.42, w: 224.1, temp: 51 },
+          { sm: 2010, ths: 268.08, w: 249.3, temp: 52 },
+          { sm: 2055, ths: 273.92, w: 252.3, temp: 53 },
+          { sm: 2250, ths: 299.60, w: 309.3, temp: 55 },
+          { sm: 2366, ths: 315.10, w: 341.1, temp: 47 }
+        ],
+        v4Stock: { sm: 2366, ths: 165.24, w: 344.4, temp: 47 },
+        v4Curve: [
+          { sm: 2055, ths: 161.94, w: 334.5, temp: 53 }
+        ]
+      },
+      {
+        id: "rtx5080", name: "RTX 5080", arch: "Blackwell · 16 GB GDDR7 · 360 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2812, mem: 14801, ths: 216.76, w: 294.8, temp: 52 },
+        curve: [
+          { sm: 1600, ths: 123.06, w: 97.4, temp: 41 },
+          { sm: 1850, ths: 141.96, w: 113.2, temp: 43 },
+          { sm: 2100, ths: 158.61, w: 123.8, temp: 45 },
+          { sm: 2350, ths: 179.98, w: 142.6, temp: 47 },
+          { sm: 2600, ths: 198.87, w: 186.2, temp: 50 },
+          { sm: 2850, ths: 217.43, w: 237.2, temp: 54 }
+        ],
+        v4Stock: { sm: 2817, ths: 107.89, w: 312.2, temp: 54 },
+        v4Curve: [
+          { sm: 1609, ths: 60.75, w: 140.9, temp: 45 },
+          { sm: 1843, ths: 70.06, w: 156.3, temp: 46 },
+          { sm: 2104, ths: 79.51, w: 177.8, temp: 48 },
+          { sm: 2350, ths: 89.01, w: 202.8, temp: 48 },
+          { sm: 2595, ths: 98.43, w: 235.9, temp: 50 },
+          { sm: 2842, ths: 107.91, w: 282.0, temp: 53 }
+        ]
+      },
+      {
+        id: "rtx5070ti", name: "RTX 5070 Ti", arch: "Blackwell · 16 GB GDDR7 · 300 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2678, mem: 13801, ths: 174.15, w: 220.3, temp: 56 },
+        curve: [
+          { sm: 1597, ths: 104.02, w: 90.9, temp: 51 },
+          { sm: 1830, ths: 119.60, w: 106.6, temp: 52 },
+          { sm: 2092, ths: 136.18, w: 118.9, temp: 54 },
+          { sm: 2332, ths: 152.36, w: 138.9, temp: 55 },
+          { sm: 2595, ths: 168.84, w: 159.3, temp: 56 },
+          { sm: 2842, ths: 184.77, w: 204.3, temp: 58 }
+        ],
+        v4Stock: { sm: 2692, ths: 89.16, w: 218.2, temp: 56 },
+        v4Curve: [
+          { sm: 1597, ths: 52.57, w: 110.9, temp: 51 },
+          { sm: 1830, ths: 60.37, w: 125.2, temp: 52 },
+          { sm: 2100, ths: 68.79, w: 145.3, temp: 53 },
+          { sm: 2334, ths: 76.87, w: 164.0, temp: 54 },
+          { sm: 2595, ths: 85.39, w: 187.6, temp: 55 },
+          { sm: 2842, ths: 93.42, w: 219.6, temp: 57 }
+        ]
+      },
+      {
+        id: "rtx3090", name: "RTX 3090", arch: "Ampere · 24 GB GDDR6X · 350 W",
+        mclkLock: 810, coff: 150,
+        stock: { sm: 1725, mem: 9501, ths: 142.42, w: 316.1, temp: 55 },
+        curve: [
+          { sm: 1050, ths: 87.65, w: 129.0, temp: 50 },
+          { sm: 1200, ths: 100.16, w: 141.8, temp: 51 },
+          { sm: 1350, ths: 112.68, w: 155.4, temp: 51 },
+          { sm: 1500, ths: 125.14, w: 179.4, temp: 52 },
+          { sm: 1650, ths: 137.58, w: 222.3, temp: 53 },
+          { sm: 1800, ths: 148.71, w: 330.1, temp: 58 }
+        ],
+        v4Stock: null,
+        v4Curve: null
+      },
+      {
+        id: "rtx5070", name: "RTX 5070", arch: "Blackwell · 12 GB GDDR7 · 250 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2837, mem: 13801, ths: 126.94, w: 204.1, temp: 61 },
+        curve: [
+          { sm: 1597, ths: 71.77, w: 58.7, temp: 51 },
+          { sm: 1845, ths: 82.86, w: 70.6, temp: 53 },
+          { sm: 2088, ths: 93.66, w: 86.0, temp: 54 },
+          { sm: 2347, ths: 105.17, w: 97.1, temp: 57 },
+          { sm: 2595, ths: 116.14, w: 114.2, temp: 59 },
+          { sm: 2842, ths: 127.19, w: 154.5, temp: 63 }
+        ],
+        v4Stock: { sm: 2893, ths: 65.63, w: 197.8, temp: 65 },
+        v4Curve: [
+          { sm: 1597, ths: 36.05, w: 75.1, temp: 52 },
+          { sm: 1831, ths: 41.37, w: 83.2, temp: 54 },
+          { sm: 2092, ths: 47.06, w: 99.1, temp: 55 },
+          { sm: 2356, ths: 52.85, w: 112.2, temp: 56 },
+          { sm: 2599, ths: 58.42, w: 127.3, temp: 57 },
+          { sm: 2842, ths: 63.93, w: 152.5, temp: 59 }
+        ]
+      },
+      {
+        id: "rtx5060ti", name: "RTX 5060 Ti", arch: "Blackwell · 16 GB GDDR7 · 180 W",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2745, mem: 13801, ths: 92.82, w: 141.7, temp: 55 },
+        curve: [
+          { sm: 1545, ths: 52.37, w: 34.1, temp: 45 },
+          { sm: 1792, ths: 60.68, w: 40.8, temp: 47 },
+          { sm: 2047, ths: 69.18, w: 55.5, temp: 49 },
+          { sm: 2295, ths: 77.56, w: 74.1, temp: 52 },
+          { sm: 2542, ths: 85.84, w: 83.2, temp: 53 },
+          { sm: 2797, ths: 94.52, w: 116.2, temp: 57 }
+        ],
+        v4Stock: { sm: 2799, ths: 48.06, w: 143.1, temp: 50 },
+        v4Curve: [
+          { sm: 1549, ths: 26.49, w: 46.6, temp: 40 },
+          { sm: 1792, ths: 30.70, w: 51.7, temp: 40 },
+          { sm: 2057, ths: 35.01, w: 64.3, temp: 41 },
+          { sm: 2295, ths: 39.24, w: 79.5, temp: 44 },
+          { sm: 2547, ths: 43.45, w: 90.4, temp: 43 },
+          { sm: 2797, ths: 47.75, w: 113.2, temp: 46 }
+        ]
+      }
+    ];
+
+    const I18N = {
+      ru: {
+        title: "danusha Pearl Miner — Мощность vs Прибыльность и Эффективность",
+        subtitle: "Реальные замеры видеокарт. Ведите мышкой по графику — точка плавно скользит по кривой с пересчётом всех параметров.",
+        tariff: "Тариф", zone1: "1-зона", zone2: "День/Ночь", prlPrice: "Курс PRL ($)",
+        revV3: "Доход V3 ($/TH/s/сут)", revV4: "Доход V4 ($/TMAC/s/сут)", psu: "КПД БП (%)",
+        scaleZoom: "Зум", scaleZero: "От 0", effLine: "Линия",
+        point: "Точка", power: "Мощность (карта / розетка)", hashV3: "Хэшрейт V3", hashV4: "Скорость V4",
+        eff: "Эффективность", grossElec: "Грязный / Розетка", netDay: "Чистая прибыль / сут", netMon: "Чистая / мес (30д)",
+        cmdFlags: "Флаги запуска danusha для точки", copy: "Копировать", copied: "Скопировано ✓",
+        v4Title: "Pearl V4 (FP8) — реальный замер", tblTitle: "Сравнение видеокарт при тарифе",
+        tblHint: "Кликните по строке, чтобы открыть кривую этой карты",
+        thGpu: "Видеокарта", thStock: "Сток", thOpt: "Режим", thSpeed: "Скорость / Вт", thPeakEff: "Пик",
+        thNetStock: "Чистый / сут (сток)", thNetOpt: "Чистый / сут (выбр.)", thDiff: "Выгода к стоку", thBend: "Перелом",
+        hoverHint: "Наведите мышь на график (клик/перетаскивание — зафиксировать)",
+        lockedHint: "Точка зафиксирована (тяните или нажмите ↺ ★)",
+        stock: "Сток", stockAuto: "Сток (авто)", exact: "Реальный замер", interp: "Интерполяция", toStock: "Переход к стоку",
+        bendYes: (sm, w) => `📉 Перелом вниз! Пик на ${sm} MHz (${w} Вт)`,
+        bendNo: (lbl) => `📈 Без перелома вниз (макс. профит на ${lbl})`,
+        peakStock: "стоке", yAxisNet: c => `Чистая прибыль (${c === "RUB" ? "₽/сут" : "$/сут"})`,
+        xAxisW: "Потребление видеокарты (Вт)", breakeven: "0 (безубыточность)", maxProfit: "★ Макс. профит",
+        wUnit: "Вт", yes: "📉 Да", no: "📈 Нет", active: "активна",
+        noFp8Title: "RTX 3090 (Ampere SM86): V4 работает через SIMT-эмуляцию (~1.35 TMAC/s)",
+        noFp8Sub: "Нет аппаратных FP8 Tensor Cores (~100× медленнее Ada/Blackwell) — для майнинга на 3090 используйте Pearl V3.",
+        noFp8Row: "SIMT fallback (~1.35 TMAC/s, нет аппаратного FP8) — используйте Pearl V3",
+        avg2z: (v, isRub) => isRub ? `Среднесуточный (16ч/8ч): ${v.toFixed(2)} ₽/кВт·ч` : `24h avg (16h/8h): $${v.toFixed(3)}/kWh`,
+        footer: `<strong>Вывод по розетке:</strong> на <strong>домашней розетке</strong> кривая чистой прибыли на современных Ada/Blackwell с фиксацией памяти (<code class="font-mono">--mclk 810</code>) почти не переламывается вниз — главный выигрыш даёт сам переход со стока на фиксацию памяти + смещение <code class="font-mono">--coff</code>. На <strong>коммерческом электричестве</strong> и на более прожорливых картах (например, RTX 3090) график чётко переламывается вниз, и максимум прибыли находится в зоне даунвольта. На <strong>Pearl V4</strong> память всегда оставляют в стоке (даунвольт только ядра).`
+      },
+      en: {
+        title: "danusha Pearl Miner — Power vs Profitability & Efficiency",
+        subtitle: "Real measured GPU curves. Move your mouse along the curve to inspect exact clocks, power, profit, and ready-to-copy flags.",
+        tariff: "Power rate", zone1: "Flat", zone2: "Day/Night", prlPrice: "PRL Price ($)",
+        revV3: "V3 Rev ($/TH/s/day)", revV4: "V4 Rev ($/TMAC/s/day)", psu: "PSU Eff (%)",
+        scaleZoom: "Zoom", scaleZero: "From 0", effLine: "Curve",
+        point: "Point", power: "Power (GPU / Wall)", hashV3: "V3 Hashrate", hashV4: "V4 Speed",
+        eff: "Efficiency", grossElec: "Gross / Power", netDay: "Net Profit / day", netMon: "Net / month (30d)",
+        cmdFlags: "danusha launch flags for", copy: "Copy", copied: "Copied ✓",
+        v4Title: "Pearl V4 (FP8) — measured", tblTitle: "All GPUs comparison at",
+        tblHint: "Click any row to open its curve",
+        thGpu: "GPU", thStock: "Stock", thOpt: "Mode", thSpeed: "Speed / W", thPeakEff: "Peak",
+        thNetStock: "Net / day (stock)", thNetOpt: "Net / day (sel.)", thDiff: "Gain vs stock", thBend: "Bend",
+        hoverHint: "Hover chart (click or drag to pin point)",
+        lockedHint: "Point pinned (drag or click ↺ ★ to reset)",
+        stock: "Stock", stockAuto: "Stock (auto)", exact: "Measured", interp: "Interpolated", toStock: "To Stock",
+        bendYes: (sm, w) => `📉 Downward bend! Peak at ${sm} MHz (${w} W)`,
+        bendNo: (lbl) => `📈 No downward bend (max profit at ${lbl})`,
+        peakStock: "stock", yAxisNet: () => "Net Profit ($/day)",
+        xAxisW: "GPU Power Draw (W)", breakeven: "0 (breakeven)", maxProfit: "★ Max profit",
+        wUnit: "W", yes: "📉 Yes", no: "📈 No", active: "active",
+        noFp8Title: "RTX 3090 (Ampere SM86): V4 runs via SIMT fallback (~1.35 TMAC/s)",
+        noFp8Sub: "No hardware FP8 Tensor Cores (~100× slower than Ada/Blackwell) — use Pearl V3 on RTX 3090.",
+        noFp8Row: "SIMT fallback (~1.35 TMAC/s, no hw FP8) — use Pearl V3",
+        avg2z: (v) => `24h weighted avg (16h/8h): $${v.toFixed(3)}/kWh`,
+        footer: `<strong>Power takeaway:</strong> at low residential rates, modern Ada/Blackwell cards with <code class="font-mono">--mclk 810</code> keep gaining net profit up to high clocks (the biggest win is moving off stock to locked memory + <code class="font-mono">--coff</code>). At high commercial/EU rates — or on power-hungry GPUs like RTX 3090 — the net profit curve clearly bends downward and undervolting maximizes profit. On <strong>Pearl V4</strong>, always keep memory at stock and undervolt core only.`
+      }
+    };
+
+    const PRESETS_RU = [
+      { label: "0 ₽ (беспл.)", rub: 0 },
+      { label: "СПб 5.90 ₽ (эл.)", rub: 5.90 },
+      { label: "СПб 7.88 ₽ (газ)", rub: 7.88 },
+      { label: "СПб 2-зоны эл. (6.76/3.69)", day: 6.76, night: 3.69 },
+      { label: "СПб 2-зоны газ (9.02/4.92)", day: 9.02, night: 4.92 },
+      { label: "МСК 8.46 ₽ (эл.)", rub: 8.46 },
+      { label: "МСК 8.90 ₽ (газ)", rub: 8.90 },
+      { label: "МСК 2-зоны эл. (10.11/4.61)", day: 10.11, night: 4.61 },
+      { label: "МСК 2-зоны газ (10.64/4.85)", day: 10.64, night: 4.85 },
+      { label: "Коммерч. 12.39 ₽", rub: 12.39 },
+      { label: "Коммерч. 14.87 ₽ (НДС)", rub: 14.87 }
+    ];
+
+    const PRESETS_EN = [
+      { label: "$0.00 (Free)", usd: 0 },
+      { label: "$0.08/kWh", usd: 0.08 },
+      { label: "$0.12 (US avg)", usd: 0.12 },
+      { label: "$0.18", usd: 0.18 },
+      { label: "$0.25", usd: 0.25 },
+      { label: "$0.35 (EU)", usd: 0.35 },
+      { label: "$0.45 (CA / UK)", usd: 0.45 }
+    ];
+
+    const state = {
+      lang: "ru", // "ru" | "en"
+      gpuId: "rtx3090",
+      algo: "v3", // "v3" | "v4"
+      currency: "RUB", // "RUB" | "USD"
+      zoneMode: 1,
+      tariffRub: 7.88,
+      tariffDayRub: 9.02,
+      tariffNightRub: 4.92,
+      prlPriceUsd: 1.45,
+      basePrlPerThDay: 0.0163 / 1.45,
+      basePrlPerTmacDay: 0.0320 / 1.45,
+      revV3: 0.0163,
+      revV4: 0.0320,
+      fx: 95.0,
+      liveDefaults: { prlPriceUsd: 1.45, revV3: 0.0163, revV4: 0.0320, fx: 95.0 },
+      ratesModified: false,
+      rateSources: [],
+      psuPct: 92,
+      yScale: "zoom",
+      showEff: true,
+      lockedW: null,
+      hoverW: null,
+      isDragging: false
+    };
+
+    const $ = id => document.getElementById(id);
+    const T = () => I18N[state.lang];
+    const getGpu = () => GPUS.find(g => g.id === state.gpuId) || GPUS[0];
+    const getUnitSpeed = () => state.algo === "v3" ? "TH/s" : "TMAC/s";
+    const getUnitEff = () => state.algo === "v3" ? "TH/W" : "TMAC/J";
+    const getRevPerUnit = () => state.algo === "v3" ? state.revV3 : state.revV4;
+
+    function snapClk15(sm) {
+      return Math.max(405, Math.min(3495, Math.round(sm / 15) * 15));
+    }
+
+    function getActiveCurveAndStock(gpu) {
+      if (state.algo === "v4") {
+        if (!gpu.v4Stock) return null;
+        return { curve: gpu.v4Curve || [], stock: { ...gpu.v4Stock, isStock: true } };
+      }
+      return { curve: gpu.curve, stock: { ...gpu.stock, isStock: true } };
+    }
+
+    function getDisplayPoints(gpu) {
+      const data = getActiveCurveAndStock(gpu);
+      if (!data) return [];
+      const pts = data.curve.map(p => ({ ...p, isStock: false }));
+      const last = pts[pts.length - 1];
+      if (!last || data.stock.w > last.w + 5) {
+        pts.push({ ...data.stock, isStock: true });
+      }
+      return pts;
+    }
+
+    function calcPoint(pt) {
+      const wallW = pt.w / (state.psuPct / 100);
+      const kwhDay = (wallW * 24) / 1000;
+      const elecRub = kwhDay * state.tariffRub;
+      const grossUsd = pt.ths * getRevPerUnit();
+      const grossRub = grossUsd * state.fx;
+      const netRub = grossRub - elecRub;
+      const thw = pt.ths / pt.w;
+      return { ...pt, wallW, kwhDay, elecRub, grossRub, netRub, thw };
+    }
+
+    function fmtMoney(rub, signed = false) {
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      const val = useRub ? rub : rub / state.fx;
+      const sym = useRub ? "₽" : "$";
+      const abs = Math.abs(val);
+      const str = useRub ? abs.toFixed(abs >= 100 ? 0 : 1) : abs.toFixed(2);
+      const sign = val < -0.005 ? "−" : (signed && val > 0.005 ? "+" : "");
+      return useRub ? `${sign}${str} ${sym}` : `${sign}${sym}${str}`;
+    }
+
+    function buildCommand(gpu, pt) {
+      if (state.algo === "v4") {
+        if (pt.isStock) return `./danusha-pearl-miner --algo v4 -o stratum+tcp://POOL:PORT -u YOUR_WALLET`;
+        const cclk = snapClk15(pt.sm);
+        const parts = ["./danusha-pearl-miner", "--algo v4", "-o stratum+tcp://POOL:PORT", "-u YOUR_WALLET", `--cclk ${cclk}`];
+        if (gpu.coff) parts.push(`--coff ${gpu.coff}`);
+        return parts.join(" ");
+      }
+      if (pt.isStock) return `./danusha-pearl-miner -o stratum+tcp://POOL:PORT -u YOUR_WALLET`;
+      const cclk = snapClk15(pt.sm);
+      const parts = ["./danusha-pearl-miner", "-o stratum+tcp://POOL:PORT", "-u YOUR_WALLET"];
+      if (gpu.mclkLock) parts.push(`--mclk ${gpu.mclkLock}`);
+      parts.push(`--cclk ${cclk}`);
+      if (gpu.coff && cclk <= (gpu.id === "rtx3090" ? 1700 : 2900)) parts.push(`--coff ${gpu.coff}`);
+      return parts.join(" ");
+    }
+
+    // Fritsch-Carlson monotone cubic Hermite spline
+    function computeMonotoneSlopes(xs, ys) {
+      const n = xs.length, m = new Array(n).fill(0);
+      if (n < 2) return m;
+      const d = [];
+      for (let i = 0; i < n - 1; i++) {
+        const dx = xs[i + 1] - xs[i];
+        d.push(dx > 1e-6 ? (ys[i + 1] - ys[i]) / dx : 0);
+      }
+      m[0] = d[0]; m[n - 1] = d[n - 2];
+      for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+      for (let i = 0; i < n - 1; i++) {
+        if (Math.abs(d[i]) < 1e-9) { m[i] = 0; m[i + 1] = 0; continue; }
+        const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+        if (s > 9) { const tau = 3 / Math.sqrt(s); m[i] = tau * a * d[i]; m[i + 1] = tau * b * d[i]; }
+      }
+      return m;
+    }
+
+    function evalHermite(xs, ys, ms, x) {
+      const n = xs.length;
+      if (n === 1 || x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0;
+      while (i < n - 2 && x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i];
+      if (h <= 1e-6) return ys[i];
+      const t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * ms[i]
+           + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * ms[i + 1];
+    }
+
+    function buildSmoothSvgPath(pts, getX, getY) {
+      if (pts.length < 2) return "";
+      const xs = pts.map(getX), ys = pts.map(getY);
+      const ms = computeMonotoneSlopes(xs, ys);
+      let d = `M${xs[0].toFixed(1)},${ys[0].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const dx = (xs[i + 1] - xs[i]) / 3;
+        d += ` C${(xs[i] + dx).toFixed(1)},${(ys[i] + ms[i] * dx).toFixed(1)} ${(xs[i + 1] - dx).toFixed(1)},${(ys[i + 1] - ms[i + 1] * dx).toFixed(1)} ${xs[i + 1].toFixed(1)},${ys[i + 1].toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function interpolateAtW(gpu, targetW) {
+      const pts = getDisplayPoints(gpu);
+      if (!pts.length) return null;
+      if (targetW <= pts[0].w) return { ...calcPoint(pts[0]), isExact: true, isStock: !!pts[0].isStock };
+      if (targetW >= pts[pts.length - 1].w) {
+        const lp = pts[pts.length - 1];
+        return { ...calcPoint(lp), isExact: true, isStock: !!lp.isStock };
+      }
+      const wSpan = pts[pts.length - 1].w - pts[0].w;
+      for (const p of pts) {
+        if (Math.abs(p.w - targetW) <= wSpan * 0.020) {
+          return { ...calcPoint(p), isExact: true, isStock: !!p.isStock };
+        }
+      }
+      const data = getActiveCurveAndStock(gpu);
+      const uvPts = data.curve;
+      const lastUv = uvPts[uvPts.length - 1];
+      if (lastUv && targetW > lastUv.w && pts[pts.length - 1].isStock) {
+        const a = lastUv, b = pts[pts.length - 1];
+        const t = (targetW - a.w) / (b.w - a.w || 1);
+        return {
+          ...calcPoint({ w: targetW, sm: a.sm + t * (b.sm - a.sm), ths: a.ths + t * (b.ths - a.ths), temp: a.temp + t * (b.temp - a.temp) }),
+          isExact: false, isStock: false, toStock: true
+        };
+      }
+      const xs = uvPts.map(p => p.w), thsY = uvPts.map(p => p.ths), smY = uvPts.map(p => p.sm), tmpY = uvPts.map(p => p.temp);
+      return {
+        ...calcPoint({
+          w: targetW,
+          ths: evalHermite(xs, thsY, computeMonotoneSlopes(xs, thsY), targetW),
+          sm: evalHermite(xs, smY, computeMonotoneSlopes(xs, smY), targetW),
+          temp: evalHermite(xs, tmpY, computeMonotoneSlopes(xs, tmpY), targetW)
+        }),
+        isExact: false, isStock: false, toStock: false
+      };
+    }
+
+    function analyzeGpu(gpu) {
+      const data = getActiveCurveAndStock(gpu);
+      if (!data) return { unsupported: true };
+      const calcCurve = data.curve.map(p => ({ ...calcPoint(p), isStock: false }));
+      const stock = { ...calcPoint(data.stock), isStock: true };
+      const allPts = getDisplayPoints(gpu).map(p => ({ ...calcPoint(p), isStock: !!p.isStock }));
+      if (!allPts.some(p => p.isStock)) allPts.push(stock);
+      let best = allPts[0], bestIdx = 0, peakEff = allPts[0];
+      allPts.forEach((p, idx) => {
+        if (p.netRub > best.netRub) { best = p; bestIdx = idx; }
+        if (p.thw > peakEff.thw) peakEff = p;
+      });
+      const last = allPts[allPts.length - 1];
+      const hasBend = allPts.length > 1 && bestIdx < allPts.length - 1 && (best.netRub - last.netRub) > 0.5;
+      return { unsupported: false, calcCurve, stock, best, bestIdx, peakEff, hasBend };
+    }
+
+    // Multi-source live rates fetch (graceful fallback when offline/CSP)
+    async function fetchLiveRates() {
+      const btn = $("refreshRatesBtn");
+      btn.textContent = "…";
+      const sources = [];
+
+      // 1. Official USD/RUB (CBR RF -> open.er-api)
+      try {
+        const r = await fetch("https://www.cbr-xml-daily.ru/daily_json.js", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          if (j?.Valute?.USD?.Value) {
+            state.fx = Number(j.Valute.USD.Value.toFixed(2));
+            sources.push("ЦБ РФ");
+          }
+        }
+      } catch {
+        try {
+          const r2 = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+          if (r2.ok) {
+            const j2 = await r2.json();
+            if (j2?.rates?.RUB) { state.fx = Number(j2.rates.RUB.toFixed(2)); sources.push("ER-API"); }
+          }
+        } catch {}
+      }
+
+      // 2. Pearl (PRL) price & V3 revenue (local live_rates.json -> Minerstat API)
+      let gotPrl = false;
+      try {
+        const r = await fetch("./live_rates.json", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          if (j?.prl_usd > 0) { state.prlPriceUsd = Number(j.prl_usd); gotPrl = true; }
+          if (j?.v3_usd_per_th > 0) {
+            state.revV3 = Number(j.v3_usd_per_th);
+            state.basePrlPerThDay = state.revV3 / state.prlPriceUsd;
+          }
+          if (gotPrl) sources.push(j.source || "live_rates");
+        }
+      } catch {}
+
+      if (!gotPrl) {
+        try {
+          const r = await fetch("https://api.minerstat.com/v2/coins?list=PRL", { cache: "no-store" });
+          if (r.ok) {
+            const arr = await r.json();
+            const c = Array.isArray(arr) ? arr[0] : null;
+            if (c?.price > 0) {
+              state.prlPriceUsd = Number(c.price.toFixed(3));
+              if (c.reward > 0) {
+                state.revV3 = Number((c.reward * 1e12 * 24 * c.price).toFixed(4));
+                state.basePrlPerThDay = state.revV3 / state.prlPriceUsd;
+              }
+              gotPrl = true;
+              sources.push("Minerstat");
+            }
+          }
+        } catch {}
+      }
+
+      btn.textContent = "↻";
+      state.liveDefaults = { prlPriceUsd: state.prlPriceUsd, revV3: state.revV3, revV4: state.revV4, fx: state.fx };
+      state.ratesModified = false;
+      state.rateSources = sources;
+      syncControls();
+      renderAll();
+    }
+
+    function renderPresets() {
+      const wrap = $("presetsWrap");
+      const list = state.lang === "ru" ? PRESETS_RU : PRESETS_EN;
+      wrap.innerHTML = `<span class="text-[var(--muted-foreground)] mr-1">${state.lang === "ru" ? "Пресеты (Q4 2026):" : "Presets:"}</span>`;
+      list.forEach(p => {
+        const b = document.createElement("button");
+        b.className = "px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)] transition";
+        b.textContent = p.label;
+        b.onclick = () => {
+          if (p.day !== undefined) {
+            state.zoneMode = 2;
+            state.tariffDayRub = p.day;
+            state.tariffNightRub = p.night;
+          } else if (p.usd !== undefined) {
+            state.zoneMode = 1;
+            state.tariffRub = p.usd * state.fx;
+          } else {
+            state.zoneMode = 1;
+            state.tariffRub = p.rub;
+          }
+          syncControls();
+          renderAll();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderGpuTabs() {
+      const wrap = $("gpuTabs");
+      wrap.innerHTML = "";
+      GPUS.forEach(g => {
+        const btn = document.createElement("button");
+        const active = g.id === state.gpuId;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+        }`;
+        btn.textContent = g.name;
+        btn.onclick = () => { state.gpuId = g.id; state.lockedW = null; state.hoverW = null; renderAll(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    let chartGeo = null;
+
+    function updateReadout(gpu, pt, showFloating = false, svgX = 0, svgY = 0) {
+      const t = T();
+      if (pt.isStock) {
+        $("ptKindBadge").textContent = `◆ ${t.stockAuto}`;
+        $("ptKindBadge").style.background = "color-mix(in srgb, var(--warning) 20%, transparent)";
+        $("ptKindBadge").style.color = "var(--warning)";
+      } else if (pt.toStock) {
+        $("ptKindBadge").textContent = t.toStock;
+        $("ptKindBadge").style.background = "color-mix(in srgb, var(--warning) 14%, transparent)";
+        $("ptKindBadge").style.color = "var(--warning)";
+      } else {
+        $("ptKindBadge").textContent = pt.isExact ? t.exact : t.interp;
+        $("ptKindBadge").style.background = pt.isExact ? "color-mix(in srgb, var(--success) 18%, transparent)" : "color-mix(in srgb, var(--primary) 16%, transparent)";
+        $("ptKindBadge").style.color = pt.isExact ? "var(--success)" : "var(--primary)";
+      }
+
+      const dispClk = pt.isStock ? Math.round(pt.sm) : snapClk15(pt.sm);
+      $("rdClock").textContent = `${dispClk} MHz · ${Math.round(pt.temp)}°C`;
+      $("rdPower").textContent = `${pt.w.toFixed(0)} ${t.wUnit} / ${pt.wallW.toFixed(0)} ${t.wUnit}`;
+      $("rdHash").textContent = `${pt.ths.toFixed(1)} ${getUnitSpeed()}`;
+      $("rdEff").textContent = `${pt.thw.toFixed(3)} ${getUnitEff()}`;
+      $("rdGrossElec").textContent = `${fmtMoney(pt.grossRub)} / −${fmtMoney(pt.elecRub)}`;
+      $("rdNetDay").textContent = fmtMoney(pt.netRub, true);
+      $("rdNetDay").style.color = pt.netRub >= 0 ? "var(--success)" : "var(--error)";
+      $("rdNetMon").textContent = fmtMoney(pt.netRub * 30, true);
+      $("rdNetMon").style.color = pt.netRub >= 0 ? "var(--success)" : "var(--error)";
+
+      $("cmdOutput").textContent = buildCommand(gpu, pt);
+      $("cmdPtLabel").textContent = pt.isStock ? `◆ ${t.stock} (${pt.w.toFixed(0)} ${t.wUnit})` : `${dispClk} MHz · ${pt.w.toFixed(0)} ${t.wUnit}`;
+      if (state.algo === "v4") {
+        $("hwRuleBadge").textContent = state.lang === "ru" ? "Шаг 15 MHz · Память сток (V4)" : "15 MHz step · Stock mem (V4)";
+      } else if (!gpu.mclkLock) {
+        $("hwRuleBadge").textContent = state.lang === "ru" ? "Шаг 15 MHz · Только --cclk (BIOS)" : "15 MHz step · --cclk only (BIOS)";
+      } else {
+        $("hwRuleBadge").textContent = state.lang === "ru" ? `Шаг 15 MHz · mclk=${gpu.mclkLock}` : `15 MHz step · mclk=${gpu.mclkLock}`;
+      }
+      if (pt.isStock) {
+        $("coffSafetyHint").textContent = state.lang === "ru"
+          ? "Штатный режим (без разгона/даунвольта). Подходит для любой карты из коробки."
+          : "Default stock clocks. Works out of the box on any card.";
+      } else if (gpu.coff && dispClk <= (gpu.id === "rtx3090" ? 1700 : 2900)) {
+        $("coffSafetyHint").textContent = state.lang === "ru"
+          ? `Частота округлена до шага 15 MHz (NVIDIA). --coff +${gpu.coff} проверено на тесте; при нестабильности снизьте на 30–50 MHz.`
+          : `Clock snapped to 15 MHz NVIDIA V/F step. Tested with --coff +${gpu.coff}; lower by 30–50 MHz if unstable.`;
+      } else {
+        $("coffSafetyHint").textContent = state.lang === "ru" ? "Частота округлена до шага 15 MHz (стандарт NVIDIA)." : "Clock snapped to 15 MHz NVIDIA V/F step.";
+      }
+      $("resetOptBtn").classList.toggle("hidden", state.lockedW === null);
+      updateActiveTableRow(gpu, pt);
+
+      const tip = $("floatingTip");
+      if (showFloating && chartGeo) {
+        tip.classList.remove("hidden");
+        const rect = $("chartSvg").getBoundingClientRect();
+        const scaleX = rect.width / 920, scaleY = rect.height / 380;
+        let left = svgX * scaleX + 14;
+        if (left + 210 > rect.width) left = svgX * scaleX - 220;
+        let top = Math.max(8, Math.min(rect.height - 125, svgY * scaleY - 30));
+        tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+        const netColor = pt.netRub >= 0 ? "var(--success)" : "var(--error)";
+        tip.innerHTML = `
+          <div class="font-semibold mb-1 flex items-center justify-between gap-2">
+            <span>${dispClk} MHz (${pt.w.toFixed(0)} ${t.wUnit})</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">${Math.round(pt.temp)}°C</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+            <span class="text-[var(--muted-foreground)]">${state.lang === "ru" ? "Скорость:" : "Speed:"}</span><span class="font-mono text-right">${pt.ths.toFixed(1)} ${getUnitSpeed()}</span>
+            <span class="text-[var(--muted-foreground)]">${t.eff}:</span><span class="font-mono text-right">${pt.thw.toFixed(3)} ${getUnitEff()}</span>
+            <span class="text-[var(--muted-foreground)]">${state.lang === "ru" ? "Розетка" : "Power"} (${state.psuPct}%):</span><span class="font-mono text-right">−${fmtMoney(pt.elecRub)}</span>
+            <span class="text-[var(--muted-foreground)]">${t.netDay}:</span><span class="font-mono font-bold text-right" style="color:${netColor}">${fmtMoney(pt.netRub, true)}</span>
+          </div>
+        `;
+      } else {
+        tip.classList.add("hidden");
+      }
+    }
+
+    function renderChart() {
+      const gpu = getGpu(), t = T();
+      const analysis = analyzeGpu(gpu);
+
+      $("gpuTitle").textContent = `${gpu.name} · ${state.algo === "v3" ? "Pearl V3 (INT7)" : "Pearl V4 (FP8)"}`;
+      $("gpuMeta").textContent = gpu.arch;
+      $("rdHashLabel").textContent = state.algo === "v3" ? t.hashV3 : t.hashV4;
+      $("effToggleLabel").textContent = `${t.effLine} ${getUnitEff()}`;
+
+      if (analysis.unsupported) {
+        chartGeo = null;
+        $("bendBadge").textContent = state.lang === "ru" ? "Нет аппаратного FP8 (SM86)" : "No hardware FP8 (SM86)";
+        $("bendBadge").style.background = "color-mix(in srgb, var(--error) 16%, transparent)";
+        $("bendBadge").style.color = "var(--error)";
+        $("chartSvg").innerHTML = `
+          <text x="460" y="175" text-anchor="middle" font-size="16" font-weight="600" fill="var(--foreground)">${t.noFp8Title}</text>
+          <text x="460" y="205" text-anchor="middle" font-size="13" fill="var(--muted-foreground)">${t.noFp8Sub}</text>
+        `;
+        ["rdClock","rdPower","rdHash","rdEff","rdGrossElec","rdNetDay","rdNetMon"].forEach(id => $(id).textContent = "—");
+        $("cmdOutput").textContent = state.lang === "ru" ? "# Переключитесь на Pearl V3 или выберите карту Ada / Blackwell" : "# Switch to Pearl V3 or select an Ada / Blackwell GPU";
+        return;
+      }
+
+      const { calcCurve, stock, best, hasBend } = analysis;
+      const bendBadge = $("bendBadge");
+      if (hasBend) {
+        bendBadge.textContent = t.bendYes(snapClk15(best.sm), best.w.toFixed(0));
+        bendBadge.style.background = "color-mix(in srgb, var(--warning) 18%, transparent)";
+        bendBadge.style.color = "var(--warning)";
+      } else {
+        const peakLbl = best.isStock ? t.peakStock : `${snapClk15(best.sm)} MHz`;
+        bendBadge.textContent = t.bendNo(peakLbl);
+        bendBadge.style.background = "color-mix(in srgb, var(--success) 18%, transparent)";
+        bendBadge.style.color = "var(--success)";
+      }
+
+      const biosNote = $("gpuBiosNote");
+      const bTxt = state.lang === "ru" ? gpu.biosNoteRu : gpu.biosNoteEn;
+      if (bTxt) { biosNote.textContent = bTxt; biosNote.classList.remove("hidden"); }
+      else { biosNote.classList.add("hidden"); }
+
+      if (gpu.v4Stock) {
+        const sEff = (gpu.v4Stock.ths / gpu.v4Stock.w).toFixed(3);
+        let bestV4 = gpu.v4Stock;
+        (gpu.v4Curve || []).forEach(p => { if ((p.ths / p.w) > (bestV4.ths / bestV4.w)) bestV4 = p; });
+        let html = `${t.stock}: <b class="text-[var(--foreground)]">${gpu.v4Stock.ths.toFixed(1)} TMAC/s</b> @ ${gpu.v4Stock.w.toFixed(0)} ${t.wUnit} (${sEff})`;
+        if (bestV4 !== gpu.v4Stock) {
+          const uEff = (bestV4.ths / bestV4.w).toFixed(3);
+          const pct = (((bestV4.ths / bestV4.w) / (gpu.v4Stock.ths / gpu.v4Stock.w) - 1) * 100).toFixed(0);
+          html += `<br>Peak UV (${snapClk15(bestV4.sm)} MHz): <b class="text-[var(--success)]">${bestV4.ths.toFixed(1)} TMAC/s</b> @ ${bestV4.w.toFixed(0)} ${t.wUnit} (${uEff}, +${pct}%)`;
+        }
+        $("v4Stats").innerHTML = html;
+      } else {
+        $("v4Stats").innerHTML = t.noFp8Row;
+      }
+
+      const W = 920, H = 380, pad = { l: 72, r: 66, t: 28, b: 46 };
+      const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+      const allW = [...calcCurve.map(p => p.w), stock.w];
+      const minW = Math.floor(Math.min(...allW) * 0.9 / 10) * 10;
+      const maxW = Math.ceil(Math.max(...allW) * 1.04 / 10) * 10;
+
+      const allNet = state.yScale === "zoom"
+        ? [...calcCurve.map(p => p.netRub), stock.netRub]
+        : [...calcCurve.map(p => p.netRub), stock.netRub, 0];
+      let minNet = Math.min(...allNet), maxNet = Math.max(...allNet);
+      const netSpan = Math.max(10, maxNet - minNet);
+      minNet -= netSpan * 0.16; maxNet += netSpan * 0.18;
+
+      const allEff = [...calcCurve.map(p => p.thw), stock.thw];
+      const minEff = Math.max(0, Math.min(...allEff) * 0.85);
+      const maxEff = Math.max(...allEff) * 1.12;
+
+      const xOf = w => pad.l + ((w - minW) / (maxW - minW || 1)) * plotW;
+      const yNet = rub => pad.t + (1 - (rub - minNet) / (maxNet - minNet || 1)) * plotH;
+      const yEff = eff => pad.t + (1 - (eff - minEff) / (maxEff - minEff || 1)) * plotH;
+      chartGeo = { pad, plotW, plotH, minW, maxW, xOf, yNet, yEff };
+
+      const svg = $("chartSvg");
+      let s = "";
+      for (let i = 0; i <= 5; i++) {
+        const val = minNet + (i / 5) * (maxNet - minNet), y = yNet(val);
+        s += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" opacity="0.7" />`;
+        s += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)" class="font-mono">${fmtMoney(val)}</text>`;
+      }
+      if (minNet < 0 && maxNet > 0) {
+        const y0 = yNet(0);
+        s += `<line x1="${pad.l}" y1="${y0}" x2="${W - pad.r}" y2="${y0}" stroke="var(--error)" stroke-width="1.3" stroke-dasharray="6 4" opacity="0.8" />`;
+        s += `<text x="${pad.l + 6}" y="${y0 - 5}" font-size="11" fill="var(--error)" class="font-mono">${t.breakeven}</text>`;
+      }
+      if (state.showEff) {
+        for (let i = 0; i <= 4; i++) {
+          const eff = minEff + (i / 4) * (maxEff - minEff), y = yEff(eff);
+          s += `<text x="${W - pad.r + 8}" y="${y + 4}" text-anchor="start" font-size="12" fill="var(--chart-2)" class="font-mono">${eff.toFixed(2)}</text>`;
+        }
+        s += `<text x="${W - 10}" y="${pad.t - 10}" text-anchor="end" font-size="12" fill="var(--chart-2)" font-weight="600">${getUnitEff()}</text>`;
+      }
+      s += `<text x="${pad.l}" y="${pad.t - 10}" text-anchor="start" font-size="12" fill="var(--foreground)" font-weight="600">${t.yAxisNet(state.currency)}</text>`;
+      for (let i = 0; i <= 6; i++) {
+        const w = minW + (i / 6) * (maxW - minW), x = xOf(w);
+        s += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--border)" stroke-dasharray="2 5" opacity="0.45" />`;
+        s += `<text x="${x}" y="${H - pad.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" class="font-mono">${Math.round(w)} ${t.wUnit}</text>`;
+      }
+      s += `<text x="${pad.l + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${t.xAxisW}</text>`;
+
+      const baseZeroY = Math.min(H - pad.b, Math.max(pad.t, yNet(0)));
+      const lastUv = calcCurve[calcCurve.length - 1];
+      const hasStockTail = lastUv && stock.w > lastUv.w + 5;
+      const netPath = buildSmoothSvgPath(calcCurve, p => xOf(p.w), p => yNet(p.netRub));
+      if (netPath) {
+        s += `<path d="${netPath} L${xOf(lastUv.w).toFixed(1)},${baseZeroY.toFixed(1)} L${xOf(calcCurve[0].w).toFixed(1)},${baseZeroY.toFixed(1)} Z" fill="var(--chart-1)" opacity="0.12" />`;
+      }
+      if (state.showEff) {
+        const effPath = buildSmoothSvgPath(calcCurve, p => xOf(p.w), p => yEff(p.thw));
+        if (effPath) s += `<path d="${effPath}" fill="none" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="6 4" opacity="0.9" />`;
+        if (hasStockTail) s += `<line x1="${xOf(lastUv.w).toFixed(1)}" y1="${yEff(lastUv.thw).toFixed(1)}" x2="${xOf(stock.w).toFixed(1)}" y2="${yEff(stock.thw).toFixed(1)}" stroke="var(--chart-2)" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.55" />`;
+      }
+      if (netPath) s += `<path d="${netPath}" fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+
+      const sx = xOf(stock.w), sy = yNet(stock.netRub);
+      if (hasStockTail) {
+        s += `<line x1="${xOf(lastUv.w).toFixed(1)}" y1="${yNet(lastUv.netRub).toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--warning)" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.85" />`;
+      } else if (lastUv && Math.abs(stock.w - lastUv.w) <= 5 && Math.abs(stock.netRub - lastUv.netRub) > 1) {
+        s += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${xOf(lastUv.w).toFixed(1)}" y2="${yNet(lastUv.netRub).toFixed(1)}" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.8" />`;
+      }
+
+      const stockAnchor = sx > W - pad.r - 85 ? "end" : "middle";
+      const stockLabelX = sx > W - pad.r - 85 ? sx - 10 : sx;
+      const stockIsBest = !!best.isStock;
+      const bx = xOf(best.w), by = yNet(best.netRub);
+      const stockBelowBest = !stockIsBest && Math.abs(sx - bx) < 95 && sy >= by - 14 && sy <= by + 48;
+      const stockLabelY = stockBelowBest ? sy + 20 : sy - 13;
+      s += `<line x1="${sx}" y1="${sy}" x2="${sx}" y2="${H - pad.b}" stroke="var(--muted-foreground)" stroke-dasharray="2 3" opacity="0.5" />`;
+      s += `<polygon points="${sx},${sy-7} ${sx+7},${sy} ${sx},${sy+7} ${sx-7},${sy}" fill="${stockIsBest ? "var(--success)" : "var(--warning)"}" stroke="var(--background)" stroke-width="2" />`;
+      s += `<text x="${stockLabelX}" y="${stockLabelY}" text-anchor="${stockAnchor}" font-size="11" fill="${stockIsBest ? "var(--success)" : "var(--warning)"}" font-weight="${stockIsBest ? "700" : "600"}" style="paint-order:stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${stockIsBest ? "★ " : "◆ "}${t.stock} (${stock.w.toFixed(0)} ${t.wUnit})</text>`;
+
+      calcCurve.forEach(p => {
+        const px = xOf(p.w), py = yNet(p.netRub);
+        const isBest = !best.isStock && p.w === best.w && p.sm === best.sm;
+        s += `<circle cx="${px}" cy="${py}" r="${isBest ? 6 : 4}" fill="${isBest ? "var(--success)" : "var(--chart-1)"}" stroke="var(--background)" stroke-width="2" />`;
+        if (isBest) {
+          const bAnchor = px > W - pad.r - 110 ? "end" : (px < pad.l + 110 ? "start" : "middle");
+          const bLabelX = bAnchor === "end" ? px + 4 : (bAnchor === "start" ? px - 4 : px);
+          s += `<text x="${bLabelX}" y="${py - 14}" text-anchor="${bAnchor}" font-size="11" fill="var(--success)" font-weight="700" style="paint-order:stroke" stroke="var(--card)" stroke-width="4" stroke-linejoin="round">${t.maxProfit} (${snapClk15(p.sm)} MHz)</text>`;
+        }
+      });
+
+      s += `
+        <g id="cursorLayer" style="display:none">
+          <line id="curVLine" x1="0" y1="${pad.t}" x2="0" y2="${H - pad.b}" stroke="var(--foreground)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65" />
+          <line id="curHLine" x1="${pad.l}" y1="0" x2="${W - pad.r}" y2="0" stroke="var(--chart-1)" stroke-width="1" stroke-dasharray="3 3" opacity="0.45" />
+          <circle id="curEffDot" cx="0" cy="0" r="5" fill="var(--chart-2)" stroke="var(--background)" stroke-width="2" />
+          <circle id="curHalo" cx="0" cy="0" r="12" fill="var(--chart-1)" opacity="0.22" />
+          <circle id="curDot" cx="0" cy="0" r="6.5" fill="var(--chart-1)" stroke="var(--background)" stroke-width="2.5" />
+        </g>
+      `;
+      svg.innerHTML = s;
+
+      const activeW = state.lockedW ?? state.hoverW ?? best.w;
+      const pt = interpolateAtW(gpu, activeW);
+      if (pt) positionCursor(gpu, pt, state.hoverW !== null && state.lockedW === null);
+    }
+
+    function positionCursor(gpu, pt, showFloating) {
+      if (!chartGeo) return;
+      const { xOf, yNet, yEff } = chartGeo;
+      const cx = xOf(pt.w), cy = yNet(pt.netRub), cyEff = yEff(pt.thw);
+      const layer = $("cursorLayer");
+      if (!layer) return;
+      layer.style.display = "";
+      $("curVLine").setAttribute("x1", cx); $("curVLine").setAttribute("x2", cx);
+      $("curHLine").setAttribute("y1", cy); $("curHLine").setAttribute("y2", cy);
+      $("curHalo").setAttribute("cx", cx); $("curHalo").setAttribute("cy", cy);
+      $("curDot").setAttribute("cx", cx); $("curDot").setAttribute("cy", cy);
+      const effDot = $("curEffDot");
+      effDot.style.display = state.showEff ? "" : "none";
+      effDot.setAttribute("cx", cx); effDot.setAttribute("cy", cyEff);
+      updateReadout(gpu, pt, showFloating, cx, cy);
+    }
+
+    function clientXToW(clientX) {
+      const svg = $("chartSvg"), pt = svg.createSVGPoint();
+      pt.x = clientX; pt.y = 0;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return null;
+      const svgPt = pt.matrixTransform(ctm.inverse());
+      const { pad, plotW, minW, maxW } = chartGeo;
+      return minW + Math.max(0, Math.min(1, (svgPt.x - pad.l) / plotW)) * (maxW - minW);
+    }
+
+    function updateActiveTableRow(gpu, pt) {
+      const tr = document.querySelector(`tr[data-gpu-id="${gpu.id}"]`);
+      if (!tr || !pt) return;
+      const { stock } = analyzeGpu(gpu);
+      if (!stock) return;
+      const t = T();
+      const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? " (m=810)" : "");
+      const optLabel = pt.isStock ? t.stockAuto : `${snapClk15(pt.sm)} MHz${mLabel}`;
+      const diff = pt.netRub - stock.netRub;
+      const cOpt = tr.querySelector(".cell-opt"), cSpd = tr.querySelector(".cell-speed");
+      const cNet = tr.querySelector(".cell-net"), cDif = tr.querySelector(".cell-diff");
+      if (cOpt) cOpt.innerHTML = `${optLabel}${state.lockedW !== null || state.hoverW !== null ? ' <span class="text-[10px] text-[var(--primary)]">●</span>' : ''}`;
+      if (cSpd) cSpd.textContent = `${pt.ths.toFixed(1)} @ ${pt.w.toFixed(0)} ${t.wUnit}`;
+      if (cNet) { cNet.textContent = fmtMoney(pt.netRub, true); cNet.style.color = pt.netRub >= 0 ? "var(--success)" : "var(--error)"; }
+      if (cDif) { cDif.textContent = fmtMoney(diff, true); cDif.style.color = diff >= 0 ? "var(--success)" : "var(--error)"; }
+    }
+
+    function renderComparisonTable() {
+      const tbody = $("compBody"), t = T();
+      tbody.innerHTML = "";
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      $("tblTariffLabel").textContent = useRub ? `${state.tariffRub.toFixed(2)} ₽/кВт·ч` : `$${(state.tariffRub / state.fx).toFixed(3)}/kWh`;
+      $("thStock").textContent = `${t.thStock} (${getUnitSpeed()} @ ${t.wUnit})`;
+      $("thOpt").textContent = `${t.thOpt} ${state.algo.toUpperCase()}`;
+      $("thPeakEff").textContent = `${t.thPeakEff} ${getUnitEff()}`;
+
+      const rows = GPUS.map(g => ({ gpu: g, ...analyzeGpu(g) }));
+      rows.sort((a, b) => (b.unsupported ? -1e9 : b.best.netRub) - (a.unsupported ? -1e9 : a.best.netRub));
+
+      rows.forEach(({ gpu, unsupported, stock, best, peakEff, hasBend }) => {
+        const tr = document.createElement("tr");
+        tr.dataset.gpuId = gpu.id;
+        const isSel = gpu.id === state.gpuId;
+        tr.className = `cursor-pointer transition hover:bg-[var(--background)] ${isSel ? "bg-[var(--background)] font-medium" : ""}`;
+        if (unsupported) {
+          tr.innerHTML = `<td class="py-2 pr-3 whitespace-nowrap font-medium">${gpu.name}</td><td colspan="8" class="py-2 px-2 text-[var(--muted-foreground)]">${t.noFp8Row}</td>`;
+        } else {
+          const activePt = (isSel && (state.lockedW ?? state.hoverW) !== null) ? interpolateAtW(gpu, state.lockedW ?? state.hoverW) : best;
+          const diff = activePt.netRub - stock.netRub;
+          const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? " (m=810)" : "");
+          const optLabel = activePt.isStock ? t.stockAuto : `${snapClk15(activePt.sm)} MHz${mLabel}`;
+          tr.innerHTML = `
+            <td class="py-2 pr-3 whitespace-nowrap"><span class="font-medium">${gpu.name}</span>${isSel ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${t.active}</span>` : ''}</td>
+            <td class="py-2 px-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${stock.ths.toFixed(1)} @ ${stock.w.toFixed(0)} ${t.wUnit}</td>
+            <td class="cell-opt py-2 px-2 font-mono whitespace-nowrap">${optLabel}</td>
+            <td class="cell-speed py-2 px-2 font-mono whitespace-nowrap">${activePt.ths.toFixed(1)} @ ${activePt.w.toFixed(0)} ${t.wUnit}</td>
+            <td class="py-2 px-2 font-mono text-[var(--chart-2)] whitespace-nowrap">${peakEff.thw.toFixed(3)}</td>
+            <td class="py-2 px-2 font-mono text-right whitespace-nowrap text-[var(--muted-foreground)]">${fmtMoney(stock.netRub, true)}</td>
+            <td class="cell-net py-2 px-2 font-mono text-right font-semibold whitespace-nowrap" style="color:${activePt.netRub >= 0 ? "var(--success)" : "var(--error)"}">${fmtMoney(activePt.netRub, true)}</td>
+            <td class="cell-diff py-2 px-2 font-mono text-right whitespace-nowrap" style="color:${diff >= 0 ? "var(--success)" : "var(--error)"}">${fmtMoney(diff, true)}</td>
+            <td class="py-2 pl-2 text-center whitespace-nowrap">${hasBend ? `<span style="color:var(--warning)">${t.yes}</span>` : `<span style="color:var(--success)">${t.no}</span>`}</td>
+          `;
+        }
+        tr.onclick = () => { state.gpuId = gpu.id; state.lockedW = null; state.hoverW = null; renderAll(); };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyLanguageStrings() {
+      const t = T();
+      $("txtTitle").textContent = t.title;
+      $("txtSubtitle").textContent = t.subtitle;
+      $("lblTariff").textContent = t.tariff;
+      $("btnZone1").textContent = t.zone1;
+      $("btnZone2").textContent = t.zone2;
+      $("lblPrlPrice").textContent = t.prlPrice;
+      $("lblPsu").textContent = t.psu;
+      $("btnScaleZoom").textContent = t.scaleZoom;
+      $("btnScaleZero").textContent = t.scaleZero;
+      $("lblPoint").textContent = t.point;
+      $("lblPower").textContent = t.power;
+      $("lblEff").textContent = t.eff;
+      $("lblGrossElec").textContent = t.grossElec;
+      $("lblNetDay").textContent = t.netDay;
+      $("lblNetMon").textContent = t.netMon;
+      $("lblCmdFlags").textContent = t.cmdFlags;
+      $("copyCmdBtn").textContent = t.copy;
+      $("lblV4Title").textContent = t.v4Title;
+      $("lblTblTitle").textContent = t.tblTitle;
+      $("lblTblHint").textContent = t.tblHint;
+      $("thGpu").textContent = t.thGpu;
+      $("thSpeed").textContent = t.thSpeed;
+      $("thNetStock").textContent = t.thNetStock;
+      $("thNetOpt").textContent = t.thNetOpt;
+      $("thDiff").textContent = t.thDiff;
+      $("thBend").textContent = t.thBend;
+      $("footerNote").innerHTML = t.footer;
+      // Hide RUB/USD switcher & FX input in EN mode (everything is USD)
+      $("curSwitchWrap").classList.toggle("hidden", state.lang === "en");
+      $("fxInlineWrap").classList.toggle("hidden", state.lang === "en");
+      renderPresets();
+    }
+
+    function syncControls() {
+      const isRu = state.lang === "ru";
+      $("btnLangRu").className = `px-2.5 py-1 font-medium transition ${isRu ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnLangEn").className = `px-2.5 py-1 font-medium transition border-l border-[var(--border)] ${!isRu ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+
+      const isV3 = state.algo === "v3";
+      $("btnAlgoV3").className = `px-3 py-1 font-medium transition ${isV3 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnAlgoV4").className = `px-3 py-1 font-medium transition border-l border-[var(--border)] ${!isV3 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("revLabel").textContent = isV3 ? T().revV3 : T().revV4;
+      if (document.activeElement !== $("revInput")) $("revInput").value = isV3 ? state.revV3 : state.revV4;
+      if (document.activeElement !== $("prlPriceInput")) $("prlPriceInput").value = state.prlPriceUsd;
+      if (document.activeElement !== $("fxInput")) $("fxInput").value = state.fx;
+      const prlRubStr = `≈ ${(state.prlPriceUsd * state.fx).toFixed(1)} ₽`;
+      const srcStr = state.ratesModified
+        ? (isRu ? "изменено вручную" : "manual edit")
+        : ((state.rateSources && state.rateSources.length) ? `Live: ${state.rateSources.join(" + ")}` : (isRu ? "кэш сайтов" : "cached"));
+      $("rateStatus").textContent = isRu ? `${prlRubStr} · ${srcStr}` : `PRL $${state.prlPriceUsd} · ${srcStr}`;
+      $("revRubBadge").textContent = isRu
+        ? `≈ ${(getRevPerUnit() * state.fx).toFixed(2)} ₽/${getUnitSpeed()}`
+        : "";
+      $("resetRatesBtn").textContent = isRu ? "↺ Сбросить" : "↺ Reset";
+      $("resetRatesBtn").classList.toggle("hidden", !state.ratesModified);
+
+      const useRub = isRu && state.currency === "RUB";
+      $("btnCurRub").className = `px-2.5 py-1 font-medium transition ${useRub ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnCurUsd").className = `px-2.5 py-1 font-medium transition border-l border-[var(--border)] ${!useRub ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("tariffUnitLabel").textContent = useRub ? "₽/кВт·ч" : "$/kWh";
+
+      const isZ2 = state.zoneMode === 2;
+      $("btnZone1").className = `px-1.5 py-0.5 font-medium transition ${!isZ2 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnZone2").className = `px-1.5 py-0.5 font-medium border-l border-[var(--border)] transition ${isZ2 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnScaleZoom").className = `px-2 py-0.5 font-medium transition ${state.yScale === "zoom" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("btnScaleZero").className = `px-2 py-0.5 font-medium border-l border-[var(--border)] transition ${state.yScale === "zero" ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]"}`;
+      $("zone1Box").classList.toggle("hidden", isZ2);
+      $("zone2Box").classList.toggle("hidden", !isZ2);
+
+      if (isZ2) {
+        state.tariffRub = (16 * state.tariffDayRub + 8 * state.tariffNightRub) / 24;
+        $("tariffDayInput").value = useRub ? state.tariffDayRub.toFixed(2) : (state.tariffDayRub / state.fx).toFixed(3);
+        $("tariffNightInput").value = useRub ? state.tariffNightRub.toFixed(2) : (state.tariffNightRub / state.fx).toFixed(3);
+        $("zone2Avg").textContent = T().avg2z(useRub ? state.tariffRub : state.tariffRub / state.fx, useRub);
+      } else {
+        $("tariffInput").value = useRub ? state.tariffRub.toFixed(2) : (state.tariffRub / state.fx).toFixed(3);
+        $("tariffRange").max = useRub ? "50" : "0.60";
+        $("tariffRange").step = useRub ? "0.1" : "0.005";
+        $("tariffRange").value = useRub ? Math.min(50, state.tariffRub) : Math.min(0.60, state.tariffRub / state.fx);
+      }
+    }
+
+    function renderAll() {
+      renderGpuTabs();
+      renderChart();
+      renderComparisonTable();
+      $("lockStatus").textContent = state.lockedW !== null ? T().lockedHint : T().hoverHint;
+    }
+
+    // Pointer interaction (smooth glide + click/drag lock)
+    function selectWFromClientX(clientX, lockIt, showFloating) {
+      if (!chartGeo) return;
+      const w = clientXToW(clientX);
+      if (w === null) return;
+      const gpu = getGpu(), dPts = getDisplayPoints(gpu);
+      if (!dPts.length) return;
+      const clampedW = Math.max(dPts[0].w, Math.min(dPts[dPts.length - 1].w, w));
+      if (lockIt) { state.lockedW = clampedW; state.hoverW = null; $("lockStatus").textContent = T().lockedHint; }
+      else { state.hoverW = clampedW; }
+      const pt = interpolateAtW(gpu, clampedW);
+      if (pt) positionCursor(gpu, pt, showFloating);
+    }
+
+    $("chartSvg").addEventListener("mousedown", e => { if (chartGeo) { state.isDragging = true; selectWFromClientX(e.clientX, true, true); } });
+    window.addEventListener("mouseup", () => { if (state.isDragging) { state.isDragging = false; $("floatingTip").classList.add("hidden"); } });
+    $("chartSvg").addEventListener("mousemove", e => {
+      if (!chartGeo) return;
+      if (state.isDragging) selectWFromClientX(e.clientX, true, true);
+      else if (state.lockedW === null) selectWFromClientX(e.clientX, false, true);
+    });
+    $("chartSvg").addEventListener("touchstart", e => { if (e.touches[0] && chartGeo) { e.preventDefault(); selectWFromClientX(e.touches[0].clientX, true, true); } }, { passive: false });
+    $("chartSvg").addEventListener("touchmove", e => { if (e.touches[0] && chartGeo) { e.preventDefault(); selectWFromClientX(e.touches[0].clientX, true, true); } }, { passive: false });
+    $("chartSvg").addEventListener("mouseleave", () => {
+      if (!chartGeo || state.lockedW !== null || state.isDragging) return;
+      state.hoverW = null;
+      const gpu = getGpu(), { best } = analyzeGpu(gpu);
+      if (best) positionCursor(gpu, { ...best, isExact: true }, false);
+    });
+    $("resetOptBtn").onclick = () => { state.lockedW = null; state.hoverW = null; renderAll(); };
+
+    // Controls
+    $("btnLangRu").onclick = () => { state.lang = "ru"; applyLanguageStrings(); syncControls(); renderAll(); };
+    $("btnLangEn").onclick = () => { state.lang = "en"; state.currency = "USD"; applyLanguageStrings(); syncControls(); renderAll(); };
+    $("btnAlgoV3").onclick = () => { state.algo = "v3"; state.lockedW = null; state.hoverW = null; $("revInput").value = state.revV3; syncControls(); renderAll(); };
+    $("btnAlgoV4").onclick = () => {
+      state.algo = "v4"; state.lockedW = null; state.hoverW = null;
+      $("revInput").value = state.revV4;
+      syncControls(); renderAll();
+    };
+    $("btnCurRub").onclick = () => { state.currency = "RUB"; syncControls(); renderAll(); };
+    $("btnCurUsd").onclick = () => { state.currency = "USD"; syncControls(); renderAll(); };
+    $("btnZone1").onclick = () => { state.zoneMode = 1; syncControls(); renderAll(); };
+    $("btnZone2").onclick = () => { state.zoneMode = 2; syncControls(); renderAll(); };
+    $("btnScaleZoom").onclick = () => { state.yScale = "zoom"; syncControls(); renderAll(); };
+    $("btnScaleZero").onclick = () => { state.yScale = "zero"; syncControls(); renderAll(); };
+    $("showEffToggle").addEventListener("change", e => { state.showEff = e.target.checked; renderAll(); });
+    $("refreshRatesBtn").onclick = () => fetchLiveRates();
+    $("resetRatesBtn").onclick = () => {
+      state.prlPriceUsd = state.liveDefaults.prlPriceUsd;
+      state.revV3 = state.liveDefaults.revV3;
+      state.revV4 = state.liveDefaults.revV4;
+      state.fx = state.liveDefaults.fx;
+      state.basePrlPerThDay = state.revV3 / state.prlPriceUsd;
+      state.basePrlPerTmacDay = state.revV4 / state.prlPriceUsd;
+      state.ratesModified = false;
+      syncControls();
+      renderAll();
+      fetchLiveRates();
+    };
+
+    $("tariffInput").addEventListener("input", e => {
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      const raw = parseFloat(e.target.value), v = isNaN(raw) ? 0 : Math.max(0, Math.min(useRub ? 100 : 1.5, raw));
+      state.tariffRub = useRub ? v : v * state.fx;
+      $("tariffRange").value = Math.min(parseFloat($("tariffRange").max), v);
+      renderAll();
+    });
+    $("tariffInput").addEventListener("blur", () => syncControls());
+    $("tariffRange").addEventListener("input", e => {
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      const v = Math.max(0, parseFloat(e.target.value) || 0);
+      state.tariffRub = useRub ? v : v * state.fx;
+      $("tariffInput").value = useRub ? v.toFixed(2) : v.toFixed(3);
+      renderAll();
+    });
+    $("tariffDayInput").addEventListener("input", e => {
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      const raw = parseFloat(e.target.value), v = isNaN(raw) ? 0 : Math.max(0, Math.min(100, raw));
+      state.tariffDayRub = useRub ? v : v * state.fx;
+      state.tariffRub = (16 * state.tariffDayRub + 8 * state.tariffNightRub) / 24;
+      $("zone2Avg").textContent = T().avg2z(useRub ? state.tariffRub : state.tariffRub / state.fx, useRub);
+      renderAll();
+    });
+    $("tariffNightInput").addEventListener("input", e => {
+      const useRub = state.lang === "ru" && state.currency === "RUB";
+      const raw = parseFloat(e.target.value), v = isNaN(raw) ? 0 : Math.max(0, Math.min(100, raw));
+      state.tariffNightRub = useRub ? v : v * state.fx;
+      state.tariffRub = (16 * state.tariffDayRub + 8 * state.tariffNightRub) / 24;
+      $("zone2Avg").textContent = T().avg2z(useRub ? state.tariffRub : state.tariffRub / state.fx, useRub);
+      renderAll();
+    });
+    $("tariffDayInput").addEventListener("blur", () => syncControls());
+    $("tariffNightInput").addEventListener("blur", () => syncControls());
+
+    $("prlPriceInput").addEventListener("input", e => {
+      const raw = parseFloat(e.target.value);
+      if (!isNaN(raw) && raw > 0) {
+        state.prlPriceUsd = Math.max(0.01, Math.min(1000, raw));
+        state.revV3 = Number((state.basePrlPerThDay * state.prlPriceUsd).toFixed(4));
+        state.revV4 = Number((state.basePrlPerTmacDay * state.prlPriceUsd).toFixed(4));
+        state.ratesModified = true;
+        $("revInput").value = state.algo === "v3" ? state.revV3 : state.revV4;
+        syncControls();
+        renderAll();
+      }
+    });
+    $("revInput").addEventListener("input", e => {
+      const raw = parseFloat(e.target.value), v = isNaN(raw) ? 0.0001 : Math.max(0.0001, Math.min(10, raw));
+      if (state.algo === "v3") { state.revV3 = v; state.basePrlPerThDay = v / state.prlPriceUsd; }
+      else { state.revV4 = v; state.basePrlPerTmacDay = v / state.prlPriceUsd; }
+      state.ratesModified = true;
+      $("resetRatesBtn").classList.remove("hidden");
+      if (state.lang === "ru") $("revRubBadge").textContent = `≈ ${(getRevPerUnit() * state.fx).toFixed(2)} ₽/${getUnitSpeed()}`;
+      renderAll();
+    });
+    $("fxInput").addEventListener("input", e => {
+      const raw = parseFloat(e.target.value);
+      state.fx = isNaN(raw) ? 95 : Math.max(1, Math.min(1000, raw));
+      state.ratesModified = true;
+      syncControls(); renderAll();
+    });
+    $("psuInput").addEventListener("input", e => {
+      const raw = parseFloat(e.target.value);
+      state.psuPct = isNaN(raw) ? 92 : Math.max(70, Math.min(100, raw));
+      $("psuRange").value = Math.max(75, state.psuPct);
+      $("psuBadge").textContent = `${state.psuPct}%`;
+      renderAll();
+    });
+    $("psuRange").addEventListener("input", e => {
+      state.psuPct = parseFloat(e.target.value) || 92;
+      $("psuInput").value = state.psuPct;
+      $("psuBadge").textContent = `${state.psuPct}%`;
+      renderAll();
+    });
+    $("copyCmdBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("cmdOutput").textContent);
+        $("copyCmdBtn").textContent = T().copied;
+        setTimeout(() => { $("copyCmdBtn").textContent = T().copy; }, 1400);
+      } catch {}
+    };
+
+    applyLanguageStrings();
+    syncControls();
+    renderAll();
+    fetchLiveRates();
+  </script>
+</body>
+</html>
