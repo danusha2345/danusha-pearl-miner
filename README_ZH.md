@@ -71,7 +71,7 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.27-linux-x64.tar.gz
+tar -xzf danusha-pearl-miner-0.1.0-test.28-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
