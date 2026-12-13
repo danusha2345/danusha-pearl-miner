@@ -20,6 +20,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) + sysfs (`--pl`, `--cclk`).
 - Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU Watchdog, `--update` (SHA-256), background yield mode (`--yield-gpu`), pool failover, web dashboard, and HTTP JSON API.
 - 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 real measured GPUs, custom power rates, and copyable launch flags.
+- 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
 
 ## Real-World Benchmarks (per 1 GPU, stock clocks)
@@ -96,8 +97,12 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--algo auto|v3|v4` — algorithm mode (default `auto`).
 - `--backend auto|cuda|hip|xmx` — GPU backend on Linux (default `auto`).
 - `-d 0,1` — select specific GPUs.
-- `--preset quiet|eco|balanced|max` — built-in per-GPU frequency & undervolt presets.
-- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit.
+- `--preset quiet|eco|balanced|max` — built-in per-GPU frequency & undervolt presets (supports comma-separated lists for mixed rigs).
+- `--find-undervolt` / `--uv-margin 30` — automatic undervolt scanner with `Stock vs Tuned` summary and safe 24/7 margin (`-30 MHz` default).
+- `--save-profile rig.json` / `--profile rig.json` — save and load per-GPU tuning profiles in JSON (CLI flags override profile values).
+- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit (comma-separated, e.g. `--coff 300,255`).
+- `--pool-auto-ping` — concurrent TCP latency probe to automatically pick the lowest-ping pool.
+- `--reset-gpus` — immediately restore stock clocks, offsets, PL, fans, and VF curve, then exit.
 - `--vf-lock-mv mV` — per-point NVAPI VF curve lock on Windows (no Afterburner needed).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — fan control (NVIDIA + AMD Linux, auto-restores on exit).
 - `--deep-eco` / `--pcie-gen 2` — PCIe link downgrade & unused HDA/USB controller unbind (Linux root).

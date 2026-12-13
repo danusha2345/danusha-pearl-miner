@@ -20,6 +20,7 @@
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) + sysfs (`--pl`, `--cclk`).
 - Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный Watchdog, `--update` (SHA-256), фоновый режим (`--yield-gpu`), failover пулов, веб-панель и HTTP JSON API.
 - 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
+- 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
 
 ## Реальные замеры (на 1 GPU, штатные частоты / stock)
@@ -96,8 +97,12 @@ cd danusha-pearl-miner-linux-x64
 - `--algo auto|v3|v4` — режим алгоритма (по умолчанию `auto`).
 - `--backend auto|cuda|hip|xmx` — выбор GPU-бэкенда на Linux (по умолчанию `auto`).
 - `-d 0,1` — выбор конкретных GPU.
-- `--preset quiet|eco|balanced|max` — готовые профили частот и андервольта под вашу карту.
-- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам).
+- `--preset quiet|eco|balanced|max` — готовые профили частот и андервольта под вашу карту (поддерживает списки через запятую для смешанных ригов).
+- `--find-undervolt` / `--uv-margin 30` — автоподбор андервольта со сводкой `Stock vs Tuned` и безопасным запасом стабильности 24/7 (`-30 MHz` по умолчанию).
+- `--save-profile rig.json` / `--profile rig.json` — сохранение и загрузка по-карточного профиля в JSON (флаги CLI переопределяют профиль).
+- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам, напр. `--coff 300,255`).
+- `--pool-auto-ping` — автоматический замер TCP-пинга и выбор ближайшего пула из списка `-o`.
+- `--reset-gpus` — мгновенный сброс всех настроек GPU (частоты, офсеты, PL, кулеры, VF) в сток и выход.
 - `--vf-lock-mv mV` — поточечная фиксация VF-кривой через NVAPI на Windows (без Afterburner).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — управление кулерами (NVIDIA + AMD Linux, авто-возврат при выходе).
 - `--deep-eco` / `--pcie-gen 2` — снижение PCIe-линка и отключение неиспользуемых HDA/USB контроллеров (Linux root).

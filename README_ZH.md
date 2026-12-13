@@ -20,6 +20,7 @@
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist（A770/A750）与 Battlemage（B580/B570）原生 XMX DPAS 内核 + sysfs（`--pl`、`--cclk`）。
 - 极低 CPU 占用（Blocking Sync 多卡矿机省电 `50–100 W`），内置超频与降压（`--preset quiet|eco|balanced|max`、`--cclk`、`--mclk`、`--coff`、`--moff`、`--pl`、Windows `--vf-lock-mv`）、风扇温控（`--fan-eco`、`--fan`、`--target-temp`）、Linux `--deep-eco` / `--pcie-gen`、单卡 Watchdog、`--update`（SHA-256）、后台礼让模式（`--yield-gpu`）、多矿池故障转移、Web 仪表盘与 HTTP JSON API。
 - 📊 **[交互式功耗 / 能效 / 收益计算器（V3 & V4）](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 张显卡实测曲线、自定义电价与一键复制启动参数。
+- 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
 - 开发者抽水：**1%**。
 
 ## 实测算力表（单卡默认频率 / Stock）
@@ -96,7 +97,12 @@ cd danusha-pearl-miner-linux-x64
 - `--algo auto|v3|v4` — 算法模式（默认 `auto`）。
 - `--backend auto|cuda|hip` — Linux 显卡后端选择（默认 `auto`）。
 - `-d 0,1` — 指定运行的 GPU。
-- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--pl W` — 内置核心/显存锁频、核心频率偏移与功耗上限（NVIDIA）。
+- `--preset quiet|eco|balanced|max` — 内置单卡预设（支持逗号分隔适配混合矿机）。
+- `--find-undervolt` / `--uv-margin 30` — 自动降压扫描（含 `Stock vs Tuned` 对比与默认 `-30 MHz` 24/7 稳定余量）。
+- `--save-profile rig.json` / `--profile rig.json` — 保存与加载单卡 JSON 调优配置。
+- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — 内置核心/显存锁频、频率偏移与功耗上限（支持按卡逗号分隔，如 `--coff 300,255`）。
+- `--pool-auto-ping` — 自动测速选择最低延迟矿池。
+- `--reset-gpus` — 立即恢复所有显卡默认频率/功耗/风扇并退出。
 - `--yield-gpu` — 检测到游戏 / 3D / AI 负载时自动暂停。
 - `--max-temp 80` — 温度保护阈值。
 - `--api-port 4067` — Web 监控面板与 HTTP JSON API（`http://127.0.0.1:4067`）。
