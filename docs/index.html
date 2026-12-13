@@ -4,42 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>danusha Pearl Miner — Power, Efficiency &amp; Profitability Calculator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --background: #0b0f17;
-      --card: #121826;
-      --border: #243047;
-      --foreground: #e6edf7;
-      --muted-foreground: #94a3b8;
-      --code-foreground: #cbd5e1;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --chart-1: #60a5fa;
-      --chart-2: #fbbf24;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --background: #f8fafc;
-        --card: #ffffff;
-        --border: #e2e8f0;
-        --foreground: #0f172a;
-        --muted-foreground: #64748b;
-        --code-foreground: #1e293b;
-        --primary: #2563eb;
-        --primary-foreground: #ffffff;
-        --success: #16a34a;
-        --warning: #d97706;
-        --error: #dc2626;
-        --chart-1: #2563eb;
-        --chart-2: #d97706;
-      }
-    }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-  </style>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     .tabular-nums { font-variant-numeric: tabular-nums; }
     svg text { user-select: none; }
@@ -292,16 +257,18 @@
     // 100% real measured curves (V3 + V4)
     const GPUS = [
       {
-        id: "rtx5090", name: "RTX 5090", arch: "Blackwell · 32 GB GDDR7 · 575 W",
-        mclkLock: 810, coff: 300,
-        stock: { sm: 2767, mem: 13801, ths: 431.21, w: 528.2, temp: 51 },
+        id: "rtx5090", name: "RTX 5090", arch: "Blackwell · 32 GB GDDR7 · 575 W · v30",
+        mclkLock: 810, coff: 500,
+        stock: { sm: 2686, mem: 13801, ths: 442.15, w: 454.6, temp: 47 },
         curve: [
           { sm: 1400, ths: 219.17, w: 177.0, temp: 46 },
           { sm: 1600, ths: 251.91, w: 218.0, temp: 48 },
           { sm: 1850, ths: 287.78, w: 252.5, temp: 50 },
           { sm: 2100, ths: 327.24, w: 298.3, temp: 52 },
-          { sm: 2350, ths: 367.08, w: 352.8, temp: 53 },
-          { sm: 2600, ths: 405.69, w: 413.9, temp: 54 }
+          { sm: 2392, ths: 378.20, w: 279.8, temp: 47 },
+          { sm: 2542, ths: 416.29, w: 321.6, temp: 48 },
+          { sm: 2692, ths: 423.59, w: 345.6, temp: 48 },
+          { sm: 2756, ths: 453.69, w: 377.2, temp: 45 }
         ],
         v4Stock: { sm: 2874, ths: 203.46, w: 494.7, temp: 51 },
         v4Curve: [
@@ -330,16 +297,21 @@
         ]
       },
       {
-        id: "rtx4090", name: "RTX 4090", arch: "Ada · 24 GB GDDR6X · 450 W · v29",
-        mclkLock: 810, coff: 200,
-        stock: { sm: 2606, mem: 10251, ths: 337.97, w: 426.7, temp: 68 },
+        id: "rtx4090", name: "RTX 4090", arch: "Ada · 24 GB GDDR6X · 450 W · v30",
+        mclkLock: 810, coff: 300,
+        stock: { sm: 2728, mem: 10251, ths: 352.19, w: 400.4, temp: 66 },
         curve: [
-          { sm: 1455, ths: 189.48, w: 137.5, temp: 52 },
-          { sm: 1650, ths: 214.44, w: 155.0, temp: 54 },
-          { sm: 1905, ths: 247.20, w: 179.3, temp: 57 },
-          { sm: 2160, ths: 280.01, w: 207.6, temp: 59 },
-          { sm: 2400, ths: 310.88, w: 220.0, temp: 61 },
-          { sm: 2655, ths: 343.41, w: 272.1, temp: 66 }
+          { sm: 1200, ths: 155.79, w: 134.4, temp: 49 },
+          { sm: 1410, ths: 182.87, w: 152.5, temp: 51 },
+          { sm: 1605, ths: 208.00, w: 169.9, temp: 53 },
+          { sm: 1800, ths: 233.06, w: 185.9, temp: 54 },
+          { sm: 1950, ths: 252.63, w: 201.2, temp: 55 },
+          { sm: 2100, ths: 271.95, w: 213.8, temp: 56 },
+          { sm: 2250, ths: 291.22, w: 229.8, temp: 58 },
+          { sm: 2400, ths: 310.50, w: 238.2, temp: 58 },
+          { sm: 2558, ths: 329.25, w: 254.7, temp: 58 },
+          { sm: 2700, ths: 348.58, w: 295.2, temp: 62 },
+          { sm: 2850, ths: 368.04, w: 369.2, temp: 66 }
         ],
         v4Stock: { sm: 2793, ths: 169.50, w: 419.9, temp: 67 },
         v4Curve: [
@@ -387,16 +359,20 @@
         ]
       },
       {
-        id: "rtx5080", name: "RTX 5080", arch: "Blackwell · 16 GB GDDR7 · 360 W",
-        mclkLock: 810, coff: 300,
-        stock: { sm: 2812, mem: 14801, ths: 216.76, w: 294.8, temp: 52 },
+        id: "rtx5080", name: "RTX 5080", arch: "Blackwell · 16 GB GDDR7 · 360 W · v30",
+        mclkLock: 810, coff: 550,
+        stock: { sm: 2837, mem: 14801, ths: 233.57, w: 297.5, temp: 52 },
         curve: [
-          { sm: 1600, ths: 123.06, w: 97.4, temp: 41 },
-          { sm: 1850, ths: 141.96, w: 113.2, temp: 43 },
-          { sm: 2100, ths: 158.61, w: 123.8, temp: 45 },
-          { sm: 2350, ths: 179.98, w: 142.6, temp: 47 },
-          { sm: 2600, ths: 198.87, w: 186.2, temp: 50 },
-          { sm: 2850, ths: 217.43, w: 237.2, temp: 54 }
+          { sm: 1005, ths: 83.54, w: 68.8, temp: 35 },
+          { sm: 1198, ths: 99.48, w: 75.8, temp: 36 },
+          { sm: 1498, ths: 124.16, w: 92.0, temp: 37 },
+          { sm: 1799, ths: 148.93, w: 101.7, temp: 39 },
+          { sm: 1944, ths: 161.32, w: 114.2, temp: 40 },
+          { sm: 2092, ths: 173.58, w: 120.4, temp: 40 },
+          { sm: 2242, ths: 184.97, w: 127.5, temp: 40 },
+          { sm: 2392, ths: 197.87, w: 137.3, temp: 40 },
+          { sm: 2542, ths: 209.97, w: 160.6, temp: 41 },
+          { sm: 3055, ths: 251.63, w: 286.2, temp: 63 }
         ],
         v4Stock: { sm: 2817, ths: 107.89, w: 312.2, temp: 54 },
         v4Curve: [
@@ -466,17 +442,23 @@
         v4Curve: null
       },
       {
-        id: "rtx5070", name: "RTX 5070", arch: "Blackwell · 12 GB GDDR7 · 250 W · v29",
-        mclkLock: 810, coff: 450,
-        stock: { sm: 2832, mem: 13801, ths: 134.58, w: 215.9, temp: 62 },
+        id: "rtx5070", name: "RTX 5070", arch: "Blackwell · 12 GB GDDR7 · 250 W · v30",
+        mclkLock: 810, coff: 500,
+        stock: { sm: 2857, mem: 13801, ths: 135.69, w: 208.8, temp: 57 },
         curve: [
-          { sm: 1597, ths: 77.35, w: 58.7, temp: 51 },
-          { sm: 1845, ths: 89.30, w: 70.6, temp: 53 },
-          { sm: 2088, ths: 100.95, w: 86.0, temp: 54 },
-          { sm: 2392, ths: 113.93, w: 96.7, temp: 55 },
-          { sm: 2542, ths: 120.95, w: 109.6, temp: 57 },
-          { sm: 2692, ths: 128.07, w: 118.4, temp: 59 },
-          { sm: 2842, ths: 135.05, w: 135.9, temp: 61 }
+          { sm: 1003, ths: 47.84, w: 43.2, temp: 36 },
+          { sm: 1195, ths: 57.11, w: 47.9, temp: 37 },
+          { sm: 1492, ths: 71.36, w: 55.7, temp: 39 },
+          { sm: 1777, ths: 83.78, w: 63.3, temp: 41 },
+          { sm: 1942, ths: 92.32, w: 74.3, temp: 42 },
+          { sm: 2070, ths: 98.13, w: 77.6, temp: 43 },
+          { sm: 2242, ths: 106.30, w: 85.6, temp: 45 },
+          { sm: 2392, ths: 113.50, w: 93.5, temp: 46 },
+          { sm: 2535, ths: 119.90, w: 104.2, temp: 47 },
+          { sm: 2692, ths: 128.06, w: 115.4, temp: 49 },
+          { sm: 2842, ths: 134.83, w: 137.9, temp: 52 },
+          { sm: 2992, ths: 142.19, w: 171.2, temp: 56 },
+          { sm: 3097, ths: 147.24, w: 194.5, temp: 58 }
         ],
         v4Stock: { sm: 2940, ths: 67.00, w: 197.8, temp: 65 },
         v4Curve: [

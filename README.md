@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="docs/banner.jpg" alt="danusha Pearl GPU Miner" width="100%" />
 </p>
 
@@ -8,7 +8,7 @@
 
 # danusha Pearl Miner
 
-Высокопроизводительный GPU-майнер для **Pearl (PRL)** с поддержкой **Pearl V3** и **Pearl V4 (FP8 / PIP-3)** для **Windows x64** и **Linux x64** (NVIDIA CUDA + AMD ROCm/HIP).
+Высокопроизводительный GPU-майнер для **Pearl (PRL)** с поддержкой **Pearl V3** и **Pearl V4 (FP8 / PIP-3)** для **Windows x64** и **Linux x64** (NVIDIA CUDA + AMD ROCm/HIP + Intel Arc XMX `[experimental]`).
 
 > ⚠️ **Нужны тестеры!** Релиз активно развивается — будем рады вашим отчётам в [Issues](https://github.com/danusha2345/danusha-pearl-miner/issues) с моделью GPU, ОС/драйвером, хэшрейтом и потреблением.
 
@@ -16,8 +16,9 @@
 
 - **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом.
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 6000, H100, L40S, RTX 40xx, RTX 30xx) — автоматический выбор оптимального CUDA-бэкенда под установленный драйвер.
-- **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4.
-- Минимальная нагрузка на CPU, встроенное управление частотами и даунвольтом (`--cclk`, `--mclk`, `--coff`, `--pl`), фоновый режим (`--yield-gpu`), failover пулов, веб-панель и HTTP JSON API.
+- **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4 + встроенный sysfs-тюнинг (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
+- **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) + sysfs (`--pl`, `--cclk`).
+- Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный Watchdog, `--update` (SHA-256), фоновый режим (`--yield-gpu`), failover пулов, веб-панель и HTTP JSON API.
 - 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
 - Комиссия разработчика: **1%**.
 
@@ -30,21 +31,21 @@
 | GPU | Архитектура | V3 (`TH/s`) | V3 (`W` / `TH/J`) | V4 (`TMAC/s`) | V4 (`W` / `TMAC/J`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **RTX PRO 6000 Blackwell Max-Q** | Blackwell | `349.3` | `286 W` · **`1.221`** | **`224.1`** | `300 W` · **`0.747`** |
-| **RTX 5090** | Blackwell | **`431.2`** | `528 W` · `0.816` | **`203.5`** | `495 W` · `0.411` |
-| **RTX 4090** | Ada | **`335.6`** | `415 W` · `0.808` | `166.7` | `420 W` · `0.397` |
+| **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
+| **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
+| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**)* | **`170.5`** *(OC `~182`)* | `380 W` · `0.487+` |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | `165.2` | `344 W` · `0.480` |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | `127.1` | `264 W` · `0.482` |
-| **H100** | Hopper | `376.8` *(SXM)* | `508 W` · `0.742` | `105.1` *(PCIe)* | `350 W` · `0.300` |
-| **RTX 5080** | Blackwell | `201.0 – 216.5` | `260 W` · `0.833` | `103.4` | `~260 W` · `~0.398` |
+| **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
+| **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | `95.6` | `215 W` · `0.446` |
-| **RTX 5070 Ti** | Blackwell | `174.2` | `220 W` · `0.791` | `89.2` | `218 W` · `0.409` |
 | **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | `73.5` | `200 W` · `0.368` |
 | **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | **`110.7 – 118.7`** | `~290 W` · `~0.39` |
-| **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` | `1.35` *(SIMT)* | — |
+| **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.728`)* | `1.35` *(SIMT)* | — |
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | `68.4` | `153 W` · `0.447` |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
-| **RTX 5070** | Blackwell | `126.9` | `204 W` · `0.622` | `65.6` | `198 W` · `0.332` |
+| **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
 | **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | `92.8` | `142 W` · `0.655` | `48.1` | `143 W` · `0.336` |
 | **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | **`37.6`** | `~355 W` · `~0.106` |
@@ -71,7 +72,7 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.30-linux-x64.tar.gz
+tar -xzf danusha-pearl-miner-0.1.0-test.31-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```
@@ -85,9 +86,16 @@ cd danusha-pearl-miner-linux-x64
 ## Полезные флаги
 
 - `--algo auto|v3|v4` — режим алгоритма (по умолчанию `auto`).
-- `--backend auto|cuda|hip` — выбор GPU-бэкенда на Linux (по умолчанию `auto`).
+- `--backend auto|cuda|hip|xmx` — выбор GPU-бэкенда на Linux (по умолчанию `auto`).
 - `-d 0,1` — выбор конкретных GPU.
-- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--pl W` — встроенная настройка частот, смещения ядра и лимита мощности (NVIDIA).
+- `--preset eco|balanced|max` — готовые профили частот и андервольта под вашу карту.
+- `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам).
+- `--vf-lock-mv mV` — поточечная фиксация VF-кривой через NVAPI на Windows (без Afterburner).
+- `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — управление кулерами (NVIDIA + AMD Linux, авто-возврат при выходе).
+- `--deep-eco` / `--pcie-gen 2` — снижение PCIe-линка и отключение неиспользуемых HDA/USB контроллеров (Linux root).
+- `--amd-vo -80` / `--amd-sclk MHz` / `--amd-soc-floor` — нативный sysfs-тюнинг AMD RDNA3/RDNA4 на Linux.
+- `--watchdog` / `--watchdog-timeout 45` — по-карточный watchdog (сбрасывает разгон только на зависшей карте).
+- `--update` — безопасное автообновление с проверкой SHA-256.
 - `--yield-gpu` — автоматическая пауза майнинга при запуске игр / 3D / LLM.
 - `--max-temp 80` — температурная защита.
 - `--api-port 4067` — веб-дашборд и HTTP JSON API (`http://127.0.0.1:4067`).
