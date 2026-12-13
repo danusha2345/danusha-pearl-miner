@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="docs/banner.jpg" alt="danusha Pearl GPU Miner" width="100%" />
 </p>
 
@@ -18,7 +18,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA runtime selection based on your driver.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for both V3 and V4 + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) + sysfs (`--pl`, `--cclk`).
-- Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU Watchdog, `--update` (SHA-256), background yield mode (`--yield-gpu`), pool failover, web dashboard, and HTTP JSON API.
+- Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU Watchdog, `--update` (SHA-256), background yield mode (`--yield-gpu`), pool failover, web dashboard, and HTTP JSON API.
 - 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 real measured GPUs, custom power rates, and copyable launch flags.
 - Dev fee: **1%**.
 
@@ -73,14 +73,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.32/danusha_pearl_miner-0.1.0-test.32-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.33/danusha_pearl_miner-0.1.0-test.33-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.32/danusha_pearl_miner-0.1.0-test.32-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.33/danusha_pearl_miner-0.1.0-test.33-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.32-linux-x64.tar.gz
+tar -xzf danusha-pearl-miner-0.1.0-test.33-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -96,7 +96,7 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--algo auto|v3|v4` — algorithm mode (default `auto`).
 - `--backend auto|cuda|hip|xmx` — GPU backend on Linux (default `auto`).
 - `-d 0,1` — select specific GPUs.
-- `--preset eco|balanced|max` — built-in per-GPU frequency & undervolt presets.
+- `--preset quiet|eco|balanced|max` — built-in per-GPU frequency & undervolt presets.
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit.
 - `--vf-lock-mv mV` — per-point NVAPI VF curve lock on Windows (no Afterburner needed).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — fan control (NVIDIA + AMD Linux, auto-restores on exit).
