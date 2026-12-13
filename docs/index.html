@@ -6,6 +6,21 @@
   <title>danusha Pearl Miner — Power, Efficiency &amp; Profitability Calculator</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      --background: #0b0f17;
+      --foreground: #e5e7eb;
+      --card: #121826;
+      --border: #243047;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --chart-1: #38bdf8;
+      --chart-2: #34d399;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --code-foreground: #7dd3fc;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     svg text { user-select: none; }
     input[type="number"]::-webkit-inner-spin-button { opacity: 0.6; }
@@ -271,7 +286,6 @@
           { sm: 1400, ths: 219.17, w: 177.0, temp: 46 },
           { sm: 1600, ths: 251.91, w: 218.0, temp: 48 },
           { sm: 1850, ths: 287.78, w: 252.5, temp: 50 },
-          { sm: 2100, ths: 327.24, w: 298.3, temp: 52 },
           { sm: 2392, ths: 378.20, w: 279.8, temp: 47 },
           { sm: 2542, ths: 416.29, w: 321.6, temp: 48 },
           { sm: 2692, ths: 423.59, w: 345.6, temp: 48 },
@@ -1004,7 +1018,7 @@
           </div>
           <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
             <span class="text-[var(--muted-foreground)]">${state.lang === "ru" ? "Скорость:" : "Speed:"}</span><span class="font-mono text-right">${pt.ths.toFixed(1)} ${getUnitSpeed()}</span>
-            <span class="text-[var(--muted-foreground)]">${t.eff}:</span><span class="font-mono text-right">${pt.thw.toFixed(3)} ${getUnitEff()}</span>
+            <span class="text-[var(--muted-foreground)]">${t.eff}:</span><span class="font-mono text-right">${fmtEff(pt.thw)}</span>
             <span class="text-[var(--muted-foreground)]">${state.lang === "ru" ? "Розетка" : "Power"} (${state.psuPct}%):</span><span class="font-mono text-right">−${fmtMoney(pt.elecRub)}</span>
             <span class="text-[var(--muted-foreground)]">${t.netDay}:</span><span class="font-mono font-bold text-right" style="color:${netColor}">${fmtMoney(pt.netRub, true)}</span>
           </div>
@@ -1108,7 +1122,8 @@
       if (state.showEff) {
         for (let i = 0; i <= 4; i++) {
           const eff = minEff + (i / 4) * (maxEff - minEff), y = yEff(eff);
-          s += `<text x="${W - pad.r + 8}" y="${y + 4}" text-anchor="start" font-size="12" fill="var(--chart-2)" class="font-mono">${eff.toFixed(2)}</text>`;
+          const effLbl = (state.algo === "v3" && state.effGhw) ? Math.round(eff * 1000) : eff.toFixed(2);
+          s += `<text x="${W - pad.r + 8}" y="${y + 4}" text-anchor="start" font-size="12" fill="var(--chart-2)" class="font-mono">${effLbl}</text>`;
         }
         s += `<text x="${W - 10}" y="${pad.t - 10}" text-anchor="end" font-size="12" fill="var(--chart-2)" font-weight="600">${getUnitEff()}</text>`;
       }
@@ -1251,7 +1266,7 @@
             <td class="py-2 px-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${stock.ths.toFixed(1)} @ ${stock.w.toFixed(0)} ${t.wUnit}</td>
             <td class="cell-opt py-2 px-2 font-mono whitespace-nowrap">${optLabel}</td>
             <td class="cell-speed py-2 px-2 font-mono whitespace-nowrap">${activePt.ths.toFixed(1)} @ ${activePt.w.toFixed(0)} ${t.wUnit}</td>
-            <td class="py-2 px-2 font-mono text-[var(--chart-2)] whitespace-nowrap">${peakEff.thw.toFixed(3)}</td>
+            <td class="py-2 px-2 font-mono text-[var(--chart-2)] whitespace-nowrap">${(state.algo === "v3" && state.effGhw) ? Math.round(peakEff.thw * 1000) : peakEff.thw.toFixed(3)}</td>
             <td class="py-2 px-2 font-mono text-right whitespace-nowrap text-[var(--muted-foreground)]">${fmtMoney(stock.netRub, true)}</td>
             <td class="cell-net py-2 px-2 font-mono text-right font-semibold whitespace-nowrap" style="color:${activePt.netRub >= 0 ? "var(--success)" : "var(--error)"}">${fmtMoney(activePt.netRub, true)}</td>
             <td class="cell-diff py-2 px-2 font-mono text-right whitespace-nowrap" style="color:${diff >= 0 ? "var(--success)" : "var(--error)"}">${fmtMoney(diff, true)}</td>
