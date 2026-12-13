@@ -49,7 +49,7 @@
 | **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | `92.8` | `142 W` · `0.655` | `48.1` | `143 W` · `0.336` |
 | **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | **`37.6`** | `~355 W` · `~0.106` |
-| **RTX 4060 Ti** *(16 GB)* | Ada | `86.3` | `143 W` · `0.605` | `42.0` | `145 W` · `0.289` |
+| **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | `44.2+` | `145 W` · `0.305+` |
 | **L4 24GB** | Ada DC | `85.1` | `72 W` · **`1.182`** | `49.3` | `71 W` · **`0.696`** |
 | **AMD RX 9060 XT** *(ROCm)* | RDNA4 | **`81.7`** | `~165 W` · `~0.49` | **`55.9`** | `~165 W` · `~0.34` |
 | **AMD RX 7900 XT** *(ROCm)* | RDNA3 | **`79.6`** | `~315 W` · `~0.253` | **`34.0`** | `~315 W` · `~0.108` |
@@ -72,7 +72,7 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.31-linux-x64.tar.gz
+tar -xzf danusha-pearl-miner-0.1.0-test.32-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
