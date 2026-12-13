@@ -19,6 +19,7 @@ Configure your GPUs in **1 minute** for silent home mining, maximum power effici
 | **24/7 sweet spot** | `--preset balanced --fan-eco` | Best balance of hashrate and power draw |
 | **Maximum hashrate** | `--preset max` | High clocks for cheap electricity |
 | **Auto-tune your exact silicon** | `--find-undervolt --save-profile rig.json` | Finds stable undervolt with a safe `-30 MHz` 24/7 margin and saves a JSON profile |
+| **Verify GPU & VRAM stability** | `--gpu-test quick` / `--mem-test quick` | Checks Compute SDC, Vdroop pulses, 4 VRAM patterns & GDDR6X/7 EDC replays (`0=PASS`, `2=WARN`, `1=FAIL`) |
 | **Reset all GPUs to stock** | `--reset-gpus` | Instantly restores stock clocks, offsets, PL, fans, and VF curve, then exits |
 
 > ⚠️ **Permissions:** applying clocks/undervolt/PL requires **Run as Administrator** on Windows and `sudo` on Linux (HiveOS already runs with the required privileges).

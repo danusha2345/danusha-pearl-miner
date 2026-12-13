@@ -102,6 +102,7 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--save-profile rig.json` / `--profile rig.json` — save and load per-GPU tuning profiles in JSON (CLI flags override profile values).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit (comma-separated, e.g. `--coff 300,255`).
 - `--pool-auto-ping` — concurrent TCP latency probe to automatically pick the lowest-ping pool.
+- `--gpu-test [quick|full]` / `--mem-test [quick|full]` — built-in GPU stability (Compute SDC + Vdroop) & VRAM diagnostic (4 patterns + GDDR6X/7 EDC replay detector + NVML `RemappedRows`; exit codes `0=PASS`, `2=WARN`, `1=FAIL`).
 - `--reset-gpus` — immediately restore stock clocks, offsets, PL, fans, and VF curve, then exit.
 - `--vf-lock-mv mV` — per-point NVAPI VF curve lock on Windows (no Afterburner needed).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — fan control (NVIDIA + AMD Linux, auto-restores on exit).

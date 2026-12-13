@@ -102,6 +102,7 @@ cd danusha-pearl-miner-linux-x64
 - `--save-profile rig.json` / `--profile rig.json` — сохранение и загрузка по-карточного профиля в JSON (флаги CLI переопределяют профиль).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам, напр. `--coff 300,255`).
 - `--pool-auto-ping` — автоматический замер TCP-пинга и выбор ближайшего пула из списка `-o`.
+- `--gpu-test [quick|full]` / `--mem-test [quick|full]` — встроенный тест стабильности GPU (Compute SDC + Vdroop) и видеопамяти (4 паттерна + детектор GDDR6X/7 EDC-реплеев + NVML `RemappedRows`; коды возврата `0=PASS`, `2=WARN`, `1=FAIL`).
 - `--reset-gpus` — мгновенный сброс всех настроек GPU (частоты, офсеты, PL, кулеры, VF) в сток и выход.
 - `--vf-lock-mv mV` — поточечная фиксация VF-кривой через NVAPI на Windows (без Afterburner).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — управление кулерами (NVIDIA + AMD Linux, авто-возврат при выходе).
