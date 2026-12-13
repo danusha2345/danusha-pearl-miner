@@ -70,6 +70,14 @@
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
 
+### HiveOS（一键 Custom Miner）
+在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
+```text
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.32/danusha_pearl_miner-0.1.0-test.32-hiveos.tar.gz
+```
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.32/danusha_pearl_miner-0.1.0-test.32-hiveos.tar.gz`）*
+- **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
+
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
 tar -xzf danusha-pearl-miner-0.1.0-test.32-linux-x64.tar.gz
