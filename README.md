@@ -73,14 +73,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 ### HiveOS (1-click Custom Miner)
 В Flight Sheet выберите **Custom** → **Setup Miner Config** и вставьте **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.33/danusha_pearl_miner-0.1.0-test.33-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.34/danusha_pearl_miner-0.1.0-test.34-hiveos.tar.gz
 ```
-*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.33/danusha_pearl_miner-0.1.0-test.33-hiveos.tar.gz`)*
+*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.34/danusha_pearl_miner-0.1.0-test.34-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(опционально)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.33-linux-x64.tar.gz
+tar -xzf danusha-pearl-miner-0.1.0-test.34-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```
