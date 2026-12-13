@@ -102,6 +102,7 @@ cd danusha-pearl-miner-linux-x64
 - `--save-profile rig.json` / `--profile rig.json` — 保存与加载单卡 JSON 调优配置。
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — 内置核心/显存锁频、频率偏移与功耗上限（支持按卡逗号分隔，如 `--coff 300,255`）。
 - `--pool-auto-ping` — 自动测速选择最低延迟矿池。
+- `--gpu-test [quick|full]` / `--mem-test [quick|full]` — 内置 GPU 稳定性（Compute SDC + Vdroop）与显存诊断测试（4 种显存模式 + GDDR6X/7 EDC 重传检测 + NVML `RemappedRows`；退出码 `0=PASS`, `2=WARN`, `1=FAIL`）。
 - `--reset-gpus` — 立即恢复所有显卡默认频率/功耗/风扇并退出。
 - `--yield-gpu` — 检测到游戏 / 3D / AI 负载时自动暂停。
 - `--max-temp 80` — 温度保护阈值。
