@@ -334,15 +334,9 @@
           { sm: 2700, ths: 348.58, w: 295.2, temp: 62 },
           { sm: 2850, ths: 368.04, w: 369.2, temp: 66 }
         ],
-        v4Stock: { sm: 2793, ths: 169.50, w: 419.9, temp: 67 },
-        v4Curve: [
-          { sm: 1455, ths: 88.50, w: 179.6, temp: 52 },
-          { sm: 1650, ths: 100.34, w: 202.7, temp: 53 },
-          { sm: 1905, ths: 115.84, w: 228.0, temp: 54 },
-          { sm: 2160, ths: 131.33, w: 251.2, temp: 57 },
-          { sm: 2400, ths: 145.91, w: 277.9, temp: 58 },
-          { sm: 2655, ths: 161.36, w: 326.2, temp: 61 }
-        ]
+        v4Kind: "ada",
+        v4Stock: null,
+        v4Curve: null
       },
       {
         id: "rtx6000ada", name: "RTX 6000 Ada", arch: "Ada Workstation · 48 GB GDDR6 ECC · 300 W",
@@ -356,8 +350,9 @@
           { sm: 2250, ths: 301.67, w: 272.2, temp: 52 },
           { sm: 2356, ths: 316.99, w: 284.2, temp: 49 }
         ],
-        v4Stock: { sm: 1255, ths: 127.09, w: 263.5, temp: 53 },
-        v4Curve: []
+        v4Kind: "ada",
+        v4Stock: null,
+        v4Curve: null
       },
       {
         id: "l40s", name: "NVIDIA L40S", arch: "Ada Server · 48 GB GDDR6 ECC · 350 W",
@@ -374,10 +369,9 @@
           { sm: 2250, ths: 299.60, w: 309.3, temp: 55 },
           { sm: 2366, ths: 315.10, w: 341.1, temp: 47 }
         ],
-        v4Stock: { sm: 2366, ths: 165.24, w: 344.4, temp: 47 },
-        v4Curve: [
-          { sm: 2055, ths: 161.94, w: 334.5, temp: 53 }
-        ]
+        v4Kind: "ada",
+        v4Stock: null,
+        v4Curve: null
       },
       {
         id: "rtx5080", name: "RTX 5080", arch: "Blackwell · 16 GB GDDR7 · 360 W · v30",
@@ -535,15 +529,9 @@
           { sm: 2700, ths: 92.82, w: 109.0, temp: 53 },
           { sm: 2850, ths: 98.00, w: 135.2, temp: 57 }
         ],
-        v4Stock: { sm: 2690, ths: 44.22, w: 145.3, temp: 57 },
-        v4Curve: [
-          { sm: 1455, ths: 24.00, w: 65.6, temp: 50 },
-          { sm: 1710, ths: 28.20, w: 72.4, temp: 51 },
-          { sm: 1950, ths: 32.16, w: 78.4, temp: 51 },
-          { sm: 2205, ths: 36.35, w: 86.8, temp: 52 },
-          { sm: 2460, ths: 40.49, w: 102.0, temp: 54 },
-          { sm: 2700, ths: 44.39, w: 133.9, temp: 56 }
-        ]
+        v4Kind: "ada",
+        v4Stock: null,
+        v4Curve: null
       },
       {
         id: "rtx3060", name: "RTX 3060 12GB", arch: "Ampere · 12 GB GDDR6 · 170 W",
@@ -585,8 +573,12 @@
         xAxisW: "Потребление видеокарты (Вт)", breakeven: "0 (безубыточность)", maxProfit: "★ Макс. профит",
         wUnit: "Вт", yes: "📉 Да", no: "📈 Нет", active: "активна",
         noFp8Title: name => `${name} (Ampere SM86): V4 работает через SIMT-эмуляцию (~1.3 TMAC/s)`,
-        noFp8Sub: "Нет аппаратных FP8 Tensor Cores (~100× медленнее Ada/Blackwell) — для майнинга на 3000-й серии используйте Pearl V3.",
+        noFp8Sub: "Нет аппаратных FP8 Tensor Cores (~100× медленнее Blackwell / Hopper) — для майнинга на 3000-й серии используйте Pearl V3.",
         noFp8Row: "SIMT fallback (~1.35 TMAC/s, нет аппаратного FP8) — используйте Pearl V3",
+        adaFp8Badge: "Нет консенсусного FP8 (Ada SM89)",
+        adaFp8Title: name => `${name} (Ada SM89): аппаратный FP8 не совпадает с B200/H100`,
+        adaFp8Sub: "Консенсус Pearl V4 требует бит-точного SIMT window32_opt (~0.4–1.1 TMAC/s) — для RTX 40xx используйте Pearl V3.",
+        adaFp8Row: "SIMT window32_opt (~0.4–1.1 TMAC/s, FP8 Ada не совпадает с B200/H100) — используйте Pearl V3",
         avg2z: (v, isRub) => isRub ? `Среднесуточный (16ч/8ч): ${v.toFixed(2)} ₽/кВт·ч` : `24h avg (16h/8h): $${v.toFixed(3)}/kWh`,
         footer: `<strong>Вывод по розетке:</strong> на <strong>домашней розетке</strong> кривая чистой прибыли на современных Ada/Blackwell с фиксацией памяти (<code class="font-mono">--mclk 810</code>) почти не переламывается вниз — главный выигрыш даёт сам переход со стока на фиксацию памяти + смещение <code class="font-mono">--coff</code>. На <strong>коммерческом электричестве</strong> и на более прожорливых картах (например, RTX 3090) график чётко переламывается вниз, и максимум прибыли находится в зоне даунвольта. На <strong>Pearl V4</strong> память всегда оставляют в стоке (даунвольт только ядра).`
       },
@@ -612,8 +604,12 @@
         xAxisW: "GPU Power Draw (W)", breakeven: "0 (breakeven)", maxProfit: "★ Max profit",
         wUnit: "W", yes: "📉 Yes", no: "📈 No", active: "active",
         noFp8Title: name => `${name} (Ampere SM86): V4 runs via SIMT fallback (~1.3 TMAC/s)`,
-        noFp8Sub: "No hardware FP8 Tensor Cores (~100× slower than Ada/Blackwell) — use Pearl V3 on RTX 30-series.",
+        noFp8Sub: "No hardware FP8 Tensor Cores (~100× slower than Blackwell / Hopper) — use Pearl V3 on RTX 30-series.",
         noFp8Row: "SIMT fallback (~1.35 TMAC/s, no hw FP8) — use Pearl V3",
+        adaFp8Badge: "Non-consensus FP8 (Ada SM89)",
+        adaFp8Title: name => `${name} (Ada SM89): hardware FP8 differs from B200/H100 consensus`,
+        adaFp8Sub: "Valid Pearl V4 shares require bit-exact SIMT window32_opt (~0.4–1.1 TMAC/s) — use Pearl V3 on RTX 40-series.",
+        adaFp8Row: "SIMT window32_opt (~0.4–1.1 TMAC/s, Ada FP8 differs from B200/H100) — use Pearl V3",
         avg2z: (v) => `24h weighted avg (16h/8h): $${v.toFixed(3)}/kWh`,
         footer: `<strong>Power takeaway:</strong> at low residential rates, modern Ada/Blackwell cards with <code class="font-mono">--mclk 810</code> keep gaining net profit up to high clocks (the biggest win is moving off stock to locked memory + <code class="font-mono">--coff</code>). At high commercial/EU rates — or on power-hungry GPUs like RTX 3090 — the net profit curve clearly bends downward and undervolting maximizes profit. On <strong>Pearl V4</strong>, always keep memory at stock and undervolt core only.`
       }
@@ -1039,15 +1035,23 @@
 
       if (analysis.unsupported) {
         chartGeo = null;
-        $("bendBadge").textContent = state.lang === "ru" ? "Нет аппаратного FP8 (SM86)" : "No hardware FP8 (SM86)";
+        const isAda = gpu.v4Kind === "ada";
+        $("bendBadge").textContent = isAda
+          ? t.adaFp8Badge
+          : (state.lang === "ru" ? "Нет аппаратного FP8 (SM86)" : "No hardware FP8 (SM86)");
         $("bendBadge").style.background = "color-mix(in srgb, var(--error) 16%, transparent)";
         $("bendBadge").style.color = "var(--error)";
+        const biosNote = $("gpuBiosNote");
+        const bTxt = state.lang === "ru" ? gpu.biosNoteRu : gpu.biosNoteEn;
+        if (bTxt) { biosNote.textContent = bTxt; biosNote.classList.remove("hidden"); }
+        else { biosNote.classList.add("hidden"); }
+        $("v4Stats").innerHTML = isAda ? t.adaFp8Row : t.noFp8Row;
         $("chartSvg").innerHTML = `
-          <text x="460" y="175" text-anchor="middle" font-size="16" font-weight="600" fill="var(--foreground)">${t.noFp8Title(gpu.name)}</text>
-          <text x="460" y="205" text-anchor="middle" font-size="13" fill="var(--muted-foreground)">${t.noFp8Sub}</text>
+          <text x="460" y="175" text-anchor="middle" font-size="16" font-weight="600" fill="var(--foreground)">${isAda ? t.adaFp8Title(gpu.name) : t.noFp8Title(gpu.name)}</text>
+          <text x="460" y="205" text-anchor="middle" font-size="13" fill="var(--muted-foreground)">${isAda ? t.adaFp8Sub : t.noFp8Sub}</text>
         `;
         ["rdClock","rdPower","rdHash","rdEff","rdGrossElec","rdNetDay","rdNetMon"].forEach(id => $(id).textContent = "—");
-        $("cmdOutput").textContent = state.lang === "ru" ? "# Переключитесь на Pearl V3 или выберите карту Ada / Blackwell" : "# Switch to Pearl V3 or select an Ada / Blackwell GPU";
+        $("cmdOutput").textContent = state.lang === "ru" ? "# Переключитесь на Pearl V3 или выберите карту Blackwell (RTX 50xx)" : "# Switch to Pearl V3 or select a Blackwell (RTX 50-series) GPU";
         return;
       }
 
@@ -1081,7 +1085,7 @@
         }
         $("v4Stats").innerHTML = html;
       } else {
-        $("v4Stats").innerHTML = t.noFp8Row;
+        $("v4Stats").innerHTML = gpu.v4Kind === "ada" ? t.adaFp8Row : t.noFp8Row;
       }
 
       const W = 920, H = 380, pad = { l: 72, r: 66, t: 28, b: 46 };
@@ -1255,7 +1259,7 @@
         const isSel = gpu.id === state.gpuId;
         tr.className = `cursor-pointer transition hover:bg-[var(--background)] ${isSel ? "bg-[var(--background)] font-medium" : ""}`;
         if (unsupported) {
-          tr.innerHTML = `<td class="py-2 pr-3 whitespace-nowrap font-medium">${gpu.name}</td><td colspan="8" class="py-2 px-2 text-[var(--muted-foreground)]">${t.noFp8Row}</td>`;
+          tr.innerHTML = `<td class="py-2 pr-3 whitespace-nowrap font-medium">${gpu.name}</td><td colspan="8" class="py-2 px-2 text-[var(--muted-foreground)]">${gpu.v4Kind === "ada" ? t.adaFp8Row : t.noFp8Row}</td>`;
         } else {
           const activePt = (isSel && (state.lockedW ?? state.hoverW) !== null) ? interpolateAtW(gpu, state.lockedW ?? state.hoverW) : best;
           const diff = activePt.netRub - stock.netRub;
