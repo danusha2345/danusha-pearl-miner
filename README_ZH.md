@@ -14,10 +14,11 @@
 
 ## 核心特性
 
-- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本。
-- 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端。
-- 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4（RX 9070 XT / 9060 XT）与 RDNA3（RX 7900 XTX / XT / 7800 XT）的 V3 与 V4 加速 + 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
-- 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist（A770/A750）与 Battlemage（B580/B570）原生 XMX DPAS 内核 + sysfs（`--pl`、`--cclk`）。
+- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.1.0-test.36`：`1024×1024×1024` V4 流水线 + R615+/R620+ SM120 驱动自动兼容）。
+- 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 5000/6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端及通用 PTX 灾备。
+- 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4 与 RDNA3 的 V3 及比特精确 `Device::B200` `window32_opt` V4 加速（`0` 寄存器溢出）+ 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
+- 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
+- **智能矿池屏蔽诊断（`[danusha][NET-DIAG]`）** — 自动识别 DNS 劫持、TLS SNI DPI 阻断或 IP 封锁并在 Web UI 显示提示，推荐使用代理 `--proxy socks5://...` 或 `--pool-auto-ping` 多矿池故障转移。
 - 极低 CPU 占用（Blocking Sync 多卡矿机省电 `50–100 W`），内置超频与降压（`--preset quiet|eco|balanced|max`、`--cclk`、`--mclk`、`--coff`、`--moff`、`--pl`、Windows `--vf-lock-mv`）、风扇温控（`--fan-eco`、`--fan`、`--target-temp`）、Linux `--deep-eco` / `--pcie-gen`、单卡 Watchdog、`--update`（SHA-256）、后台礼让模式（`--yield-gpu`）、多矿池故障转移、Web 仪表盘与 HTTP JSON API。
 - 📊 **[交互式功耗 / 能效 / 收益计算器（V3 & V4）](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 张显卡实测曲线、自定义电价与一键复制启动参数。
 - 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
@@ -34,29 +35,30 @@
 | **RTX PRO 6000 Blackwell Max-Q** | Blackwell | `349.3` | `286 W` · **`1.221`** | **`224.1`** | `300 W` · **`0.747`** |
 | **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**)* | **`170.5`** *(OC `~182`)* | `380 W` · `0.487+` |
-| **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | `165.2` | `344 W` · `0.480` |
-| **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | `127.1` | `264 W` · `0.482` |
+| **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(自检)* | — |
+| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**)* | `~0.4–1.1` *(SIMT)* | — |
+| **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
+| **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
 | **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
-| **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | `95.6` | `215 W` · `0.446` |
-| **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | `73.5` | `200 W` · `0.368` |
-| **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | **`110.7 – 118.7`** | `~290 W` · `~0.39` |
+| **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
+| **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | SIMT | — |
+| **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | B200 `window32` | — |
 | **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.728`)* | `1.35` *(SIMT)* | — |
-| **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | `68.4` | `153 W` · `0.447` |
+| **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
 | **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
 | **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | **`99.2`** *(OC `107.1`)* | `142 W` · `0.699` *(eco **`1.614`**)* | `48.1` | `143 W` · `0.336` |
-| **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | **`37.6`** | `~355 W` · `~0.106` |
-| **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | `44.2+` | `145 W` · `0.305+` |
-| **L4 24GB** | Ada DC | `85.1` | `72 W` · **`1.182`** | `49.3` | `71 W` · **`0.696`** |
-| **AMD RX 9060 XT** *(ROCm)* | RDNA4 | **`81.7`** | `~165 W` · `~0.49` | **`55.9`** | `~165 W` · `~0.34` |
-| **AMD RX 7900 XT** *(ROCm)* | RDNA3 | **`79.6`** | `~315 W` · `~0.253` | **`34.0`** | `~315 W` · `~0.108` |
+| **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | B200 `window32` | — |
+| **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | SIMT | — |
+| **L4 24GB** | Ada DC | `85.1` | `72 W` · **`1.182`** | SIMT | — |
+| **AMD RX 9060 XT** *(ROCm)* | RDNA4 | **`81.7`** | `~165 W` · `~0.49` | B200 `window32` | — |
+| **AMD RX 7900 XT** *(ROCm)* | RDNA3 | **`79.6`** | `~315 W` · `~0.253` | B200 `window32` | — |
 | **RTX 3070** *(8 GB)* | Ampere | `78.6` | `219 W` · `0.359` | SIMT | — |
 | **RTX 5060** *(8 GB)* | Blackwell | `77.6` | `129 W` · `0.603` | `37.3` | `145 W` · `0.258` |
-| **RTX 4060** *(8 GB)* | Ada | `55.2` | `~104 W` · `~0.533` | `28.4` | `~104 W` · `~0.275` |
+| **RTX 4060** *(8 GB)* | Ada | `55.2` | `~104 W` · `~0.533` | SIMT | — |
 | **RTX 3060 Ti** *(100 W PL)* | Ampere | `55.0` | `100 W` · `0.551` | SIMT | — |
 | **RTX 3060** *(12 GB)* | Ampere | `54.7` | `174 W` · `0.315` | SIMT | — |
 | **AMD RX 7800 XT** *(ROCm)* | RDNA3 | **`50.6`** | `~263 W` · `~0.192` | **`19.5`** | `~263 W` · `~0.074` |
@@ -74,17 +76,24 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS（一键 Custom Miner）
 在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.35/danusha_pearl_miner-0.1.0-test.35-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.36/danusha_pearl_miner-0.1.0-test.36-hiveos.tar.gz
 ```
-*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.35/danusha_pearl_miner-0.1.0-test.35-hiveos.tar.gz`）*
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.36/danusha_pearl_miner-0.1.0-test.36-hiveos.tar.gz`）*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
 
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
-tar -xzf danusha-pearl-miner-0.1.0-test.35-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.1.0-test.36-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
+
+### 已验证的 Pearl 矿池
+- **HeroMiners**：`ssl://fi.pearl.herominers.com:1200` · `ssl://de.pearl.herominers.com:1200` · `stratum+tcp://ru.pearl.herominers.com:1200`
+- **Suprnova**：`ssl://stratum-ru.suprnova.cc:3374` · `ssl://prl.suprnova.cc:3374` · V4 测试网：`stratum+tcp://prl-test.suprnova.cc:3390`
+- **Kryptex**：`ssl://prl-ru.kryptex.network:8048` · `ssl://prl.kryptex.network:8048` · `stratum+tcp://prl.kryptex.network:7048`
+- **LuckyPool**：`stratum+tcp://pearl-eu1.luckypool.io:3360` · 备用路由：`stratum+tcp://pearl-eu1.lproute.com:3360`
+- **K1Pool**：`stratum+tcp://eu.pearl.k1pool.com:3360`
 
 在 **AMD Radeon RX（Linux ROCm）** 上运行自检与基准测试：
 ```bash
