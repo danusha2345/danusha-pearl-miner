@@ -14,13 +14,13 @@
 
 ## Основные возможности
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (`v0.2.1`: двойная асинхронная буферизация V4 FP8 и 0-spill ядра, SM86/SM90 V3 рекордная эффективность + `--xbar-ratio` + `--power-save 0..3` + онлайн-автотюнер `--eff-tune` с кэшем по GPU UUID и учётом `--kwh-price`/`--coin-rev`, пресет `--preset safe-12v`).
+- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (`v0.2.2`: полный фикс Linux RMControl `NV0000_ATTACH_IDS` / `NV_ESC_REGISTER_FD` под драйверы `535–620+`, восстановленные скрипты HiveOS, совместимость `GLIBC 2.34` для Ubuntu 22.04 / HiveOS, расширенный поиск `libnvidia-ml.so.1`, пропуск ложной P8-проверки на простое, AMD/Intel `hwmon` и `--reset-gpus`, плюс двойная асинхронная буферизация V4 FP8 и `--eff-tune` с кэшем по GPU UUID).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) — автоматический выбор оптимального CUDA-бэкенда и резервный универсальный PTX при сбоях драйвера.
 - **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4 (бит-точный `Device::B200` `window32_opt`, `0` register spills) + встроенный sysfs-тюнинг (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) с бит-точным V4 + sysfs (`--pl`, `--cclk`).
 - **Умная диагностика сети и блокировок пулов (`[danusha][NET-DIAG]`)** — автоматически определяет DNS-заглушки (`127.0.0.1` / `0.0.0.0`), DPI/ТСПУ-сбросы TLS и блокировки IP/портов провайдером, выводит баннер в Web UI и подсказывает RU-зеркала / `--proxy socks5://...` / `--pool-auto-ping`.
 - Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset quiet|eco|balanced|max|safe-12v`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), авто-включение Linux `persistence mode` при блокировке частот, управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный + Stratum Watchdog (`90с` тихий пул / `15с` зависшая шара), умный failover/failback пулов, webhook-алерты (`--alert-webhook` Discord/Telegram/JSON), `--update` (SHA-256), `--yield-gpu`, веб-панель и HTTP JSON API.
-- 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
+- 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 17 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
 - 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
 
@@ -36,14 +36,14 @@
 | **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
 | **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(тест)* | — |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**)* | `~0.4–1.1` *(SIMT)* | — |
+| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**, VM `1.149`)* | `2.23` *(SIMT)* | `301 W` · `7.37 GMAC/W` *(eco `9.75`)* |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
 | **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
-| **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | SIMT | — |
+| **RTX 4070 Ti SUPER** | Ada | `182.4` *(VM)* | `277 W` · `0.659` *(eco **`0.952`**)* | `1.22` *(SIMT)* | `193 W` · `6.30 GMAC/W` *(eco `8.75`)* |
 | **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | B200 `window32` | — |
 | **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.770`)* | `1.35` *(SIMT)* | — |
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 ### HiveOS (1-click Custom Miner)
 В Flight Sheet выберите **Custom** → **Setup Miner Config** и вставьте **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz
 ```
-*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz`)*
+*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(опционально)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.1-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.2-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```

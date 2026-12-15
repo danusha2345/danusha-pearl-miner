@@ -14,13 +14,13 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.1`: async double-buffered V4 FP8 pipeline & 0-spill kernels, SM86/SM90 V3 efficiency optimizations + `--xbar-ratio` + `--power-save 0..3` + `--eff-tune` GPU-UUID profile cache with `--kwh-price`/`--coin-rev`, and `--preset safe-12v`).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.2`: Linux RMControl `NV0000_ATTACH_IDS` / `NV_ESC_REGISTER_FD` fix for drivers `535–620+`, restored HiveOS custom miner scripts, `GLIBC 2.34` build for Ubuntu 22.04 / HiveOS compatibility, expanded `libnvidia-ml.so.1` discovery + `--coff` driver clamping + idle P8 check fix, AMD/Intel `hwmon` + `--reset-gpus`, plus async double-buffered V4 FP8 & GPU-UUID `--eff-tune` cache).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
 - **ISP / IP / DPI Pool-Block Auto-Diagnostics (`[danusha][NET-DIAG]`)** — detects DNS sinkholes (`127.0.0.1` / `0.0.0.0`), TLS SNI DPI resets, and ISP IP/port blocks while internet is online, surfaces a Web UI alert banner, and suggests `--proxy socks5://...` / backup mirrors / `--pool-auto-ping`.
 - Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max|safe-12v`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), auto Linux persistence mode on clock locks, fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU + Stratum Watchdog (`90s` silent pool / `15s` unacked share), health-score pool failover/failback, webhook alerts (`--alert-webhook`), `--update` (SHA-256), `--yield-gpu`, web dashboard, and HTTP JSON API.
-- 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 real measured GPUs, custom power rates, and copyable launch flags.
+- 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 17 real measured GPUs, custom power rates, and copyable launch flags.
 - 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
 
@@ -36,14 +36,14 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 | **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
 | **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(selftest)* | — |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**)* | `~0.4–1.1` *(SIMT)* | — |
+| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**, VM `1.149`)* | `2.23` *(SIMT)* | `301 W` · `7.37 GMAC/W` *(eco `9.75`)* |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
 | **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
-| **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | SIMT | — |
+| **RTX 4070 Ti SUPER** | Ada | `182.4` *(VM)* | `277 W` · `0.659` *(eco **`0.952`**)* | `1.22` *(SIMT)* | `193 W` · `6.30 GMAC/W` *(eco `8.75`)* |
 | **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | B200 `window32` | — |
 | **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.770`)* | `1.35` *(SIMT)* | — |
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.1-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.2-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
