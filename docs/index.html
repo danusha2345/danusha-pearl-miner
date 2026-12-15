@@ -427,17 +427,40 @@
         ]
       },
       {
-        id: "rtx3090", name: "RTX 3090", arch: "Ampere · 24 GB GDDR6X · 350 W",
-        mclkLock: 810, coff: 150,
+        id: "rtx4080s", name: "RTX 4080 SUPER", arch: "Ada · 16 GB GDDR6X · 320 W · ⚠️ аренда v0.2.0",
+        rentalPartial: true, mclkLock: 0, coff: 0,
+        biosNoteRu: "⚠️ Частичный замер (аренда Vast.ai, v0.2.0, без прав на разгон): проверены только режимы, доступные на арендной карте — сток --power-save 0 (218.35 TH/s @ 302.80 W) и --power-save 2 (217.63 TH/s @ 301.58 W, A/R=5/0). Полноценный прогон всех частот (--cclk/--mclk) на этом хосте был недоступен.",
+        biosNoteEn: "⚠️ Partial benchmark (Vast.ai rental, v0.2.0, no OC permissions): tested only host-available modes — stock --power-save 0 (218.35 TH/s @ 302.80 W) and --power-save 2 (217.63 TH/s @ 301.58 W, A/R=5/0). Full clock/memory sweep (--cclk/--mclk) was blocked by container permissions.",
+        stock: { sm: 2745, mem: 11251, ths: 218.35, w: 302.8, temp: 66.9 },
+        curve: [],
+        v4Kind: "ada",
+        v4Stock: null,
+        v4Curve: null
+      },
+      {
+        id: "rtx3090", name: "RTX 3090", arch: "Ampere · 24 GB GDDR6X · 350 W · v0.2.0",
+        mclkLock: 405, coff: 200, xbarRatio: 0.6, powerSave: 2,
+        biosNoteRu: "v0.2.0 замер на RTX 3090: --mclk 405 --xbar-ratio 0.6 --power-save 2 (снижает MSVDD 937 → 750 mV, NVVDD 731 mV; на 1800 MHz использован --coff 150 -> SM 1715 MHz). В длинном тесте 1500 MHz достигает 124.72 TH/s @ 161.95 W (0.770 TH/W gross).",
+        biosNoteEn: "v0.2.0 sweep on RTX 3090: --mclk 405 --xbar-ratio 0.6 --power-save 2 (cuts MSVDD 937 → 750 mV, NVVDD 731 mV; --coff 150 at 1800 MHz -> SM 1715 MHz). Steady 45s run at 1500 MHz reaches 124.72 TH/s @ 161.95 W (0.770 TH/W gross).",
         stock: { sm: 1725, mem: 9501, ths: 142.42, w: 316.1, temp: 55 },
         curve: [
-          { sm: 1050, ths: 87.65, w: 129.0, temp: 50 },
-          { sm: 1200, ths: 100.16, w: 141.8, temp: 51 },
-          { sm: 1350, ths: 112.68, w: 155.4, temp: 51 },
-          { sm: 1500, ths: 125.14, w: 179.4, temp: 52 },
-          { sm: 1650, ths: 137.58, w: 222.3, temp: 53 },
-          { sm: 1800, ths: 148.71, w: 330.1, temp: 58 }
+          { sm: 1050, ths: 86.25, w: 124.3, temp: 60.7 },
+          { sm: 1200, ths: 98.48, w: 133.2, temp: 51.4 },
+          { sm: 1350, ths: 110.68, w: 146.9, temp: 51.0 },
+          { sm: 1500, ths: 123.07, w: 161.2, temp: 52.0 },
+          { sm: 1650, ths: 135.32, w: 197.3, temp: 55.8 },
+          { sm: 1800, ths: 143.58, w: 257.7, temp: 75.2 }
         ],
+        v4Stock: null,
+        v4Curve: null
+      },
+      {
+        id: "rtx3080", name: "RTX 3080", arch: "Ampere · 10 GB GDDR6X · ⚠️ аренда v0.2.0",
+        rentalPartial: true, mclkLock: 0, coff: 0,
+        biosNoteRu: "⚠️ Частичный замер (аренда Vast.ai, v0.2.0, хост ~200 W PL и без прав на разгон): проверены только сток --power-save 0 (95.40 TH/s @ 198.81 W, SM=1399, A/R=4/0) и --power-save 2 (95.53 TH/s @ 198.94 W, SM=1405, A/R=2/0). Полноценный прогон всех частот и даунвольта не проводился.",
+        biosNoteEn: "⚠️ Partial benchmark (Vast.ai rental, v0.2.0, host ~200 W PL cap & no OC permissions): tested only stock --power-save 0 (95.40 TH/s @ 198.81 W, SM=1399, A/R=4/0) and --power-save 2 (95.53 TH/s @ 198.94 W, SM=1405, A/R=2/0). Not a full V/F sweep.",
+        stock: { sm: 1399, mem: 9251, ths: 95.40, w: 198.8, temp: 60.0 },
+        curve: [],
         v4Stock: null,
         v4Curve: null
       },
@@ -532,6 +555,16 @@
         v4Kind: "ada",
         v4Stock: null,
         v4Curve: null
+      },
+      {
+        id: "rtx5060", name: "RTX 5060", arch: "Blackwell · 8 GB GDDR7 · 145 W · ⚠️ аренда v0.2.0",
+        rentalPartial: true, mclkLock: 0, coff: 0,
+        biosNoteRu: "⚠️ Частичный замер (аренда Vast.ai, v0.2.0, без прав на разгон): проверены только режимы без OC — V3 --power-save 0 (83.05 TH/s @ 129.02 W, SM=2782) и --power-save 2 (82.92 TH/s @ 130.52 W, A/R=1/0), V4 live ~6.10 TMAC/s (5.89–6.39 TMAC/s, 74.1 W). Полноценный прогон V/F-кривой не проводился.",
+        biosNoteEn: "⚠️ Partial benchmark (Vast.ai rental, v0.2.0, no OC permissions): tested only host-available modes — V3 --power-save 0 (83.05 TH/s @ 129.02 W, SM=2782), --power-save 2 (82.92 TH/s @ 130.52 W, A/R=1/0), V4 live ~6.10 TMAC/s (5.89–6.39 TMAC/s, 74.1 W). Not a full V/F sweep.",
+        stock: { sm: 2782, mem: 13801, ths: 83.05, w: 129.0, temp: 46.1 },
+        curve: [],
+        v4Stock: { sm: 2820, ths: 6.10, w: 74.1, temp: 34 },
+        v4Curve: []
       },
       {
         id: "rtx3060", name: "RTX 3060 12GB", arch: "Ampere · 12 GB GDDR6 · 170 W",
@@ -732,6 +765,8 @@
       if (gpu.mclkLock) parts.push(`--mclk ${gpu.mclkLock}`);
       parts.push(`--cclk ${cclk}`);
       if (gpu.coff && cclk <= (["rtx3090","rtx3080ti","rtx3060"].includes(gpu.id) ? 1750 : 2900)) parts.push(`--coff ${gpu.coff}`);
+      if (gpu.xbarRatio) parts.push(`--xbar-ratio ${gpu.xbarRatio}`);
+      if (gpu.powerSave !== undefined) parts.push(`--power-save ${gpu.powerSave}`);
       return parts.join(" ");
     }
 
@@ -977,13 +1012,23 @@
       $("cmdOutput").textContent = buildCommand(gpu, pt);
       $("cmdPtLabel").textContent = pt.isStock ? `◆ ${t.stock} (${pt.w.toFixed(0)} ${t.wUnit})` : `${dispClk} MHz · ${pt.w.toFixed(0)} ${t.wUnit}`;
       if (state.algo === "v4") {
-        $("hwRuleBadge").textContent = state.lang === "ru" ? "Шаг 15 MHz · Память сток (V4)" : "15 MHz step · Stock mem (V4)";
+        $("hwRuleBadge").textContent = gpu.rentalPartial
+          ? (state.lang === "ru" ? "Частичный замер (аренда · V4)" : "Partial benchmark (rental · V4)")
+          : (state.lang === "ru" ? "Шаг 15 MHz · Память сток (V4)" : "15 MHz step · Stock mem (V4)");
+      } else if (gpu.rentalPartial) {
+        $("hwRuleBadge").textContent = state.lang === "ru" ? "⚠️ Частичный замер (аренда GPU)" : "⚠️ Partial benchmark (rented GPU)";
       } else if (!gpu.mclkLock) {
         $("hwRuleBadge").textContent = state.lang === "ru" ? "Шаг 15 MHz · Только --cclk (BIOS)" : "15 MHz step · --cclk only (BIOS)";
       } else {
-        $("hwRuleBadge").textContent = state.lang === "ru" ? `Шаг 15 MHz · mclk=${gpu.mclkLock}` : `15 MHz step · mclk=${gpu.mclkLock}`;
+        const xStr = gpu.xbarRatio ? ` · xbar=${gpu.xbarRatio}` : "";
+        const psStr = gpu.powerSave !== undefined ? ` · ps=${gpu.powerSave}` : "";
+        $("hwRuleBadge").textContent = state.lang === "ru" ? `Шаг 15 MHz · mclk=${gpu.mclkLock}${xStr}${psStr}` : `15 MHz step · mclk=${gpu.mclkLock}${xStr}${psStr}`;
       }
-      if (pt.isStock) {
+      if (gpu.rentalPartial) {
+        $("coffSafetyHint").textContent = state.lang === "ru"
+          ? "⚠️ Данные сняты на арендном GPU без прав на разгон (только сток и --power-save), не полноценный прогон всех частот."
+          : "⚠️ Measured on a rented GPU without OC permissions (only stock and --power-save), not a full frequency/undervolt sweep.";
+      } else if (pt.isStock) {
         $("coffSafetyHint").textContent = state.lang === "ru"
           ? "Штатный режим (без разгона/даунвольта). Подходит для любой карты из коробки."
           : "Default stock clocks. Works out of the box on any card.";
@@ -1230,7 +1275,7 @@
       const { stock } = analyzeGpu(gpu);
       if (!stock) return;
       const t = T();
-      const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? " (m=810)" : "");
+      const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? ` (m=${gpu.mclkLock})` : "");
       const optLabel = pt.isStock ? t.stockAuto : `${snapClk15(pt.sm)} MHz${mLabel}`;
       const diff = pt.netRub - stock.netRub;
       const cOpt = tr.querySelector(".cell-opt"), cSpd = tr.querySelector(".cell-speed");
@@ -1263,10 +1308,11 @@
         } else {
           const activePt = (isSel && (state.lockedW ?? state.hoverW) !== null) ? interpolateAtW(gpu, state.lockedW ?? state.hoverW) : best;
           const diff = activePt.netRub - stock.netRub;
-          const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? " (m=810)" : "");
+          const mLabel = state.algo === "v4" ? " (m=stock)" : (gpu.mclkLock ? ` (m=${gpu.mclkLock})` : "");
           const optLabel = activePt.isStock ? t.stockAuto : `${snapClk15(activePt.sm)} MHz${mLabel}`;
+          const partBadge = gpu.rentalPartial ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[var(--warning)]/20 text-[var(--warning)]" title="${state.lang === "ru" ? "Частичный замер на аренде без OC" : "Partial rental benchmark without OC"}">${state.lang === "ru" ? "аренда" : "partial"}</span>` : "";
           tr.innerHTML = `
-            <td class="py-2 pr-3 whitespace-nowrap"><span class="font-medium">${gpu.name}</span>${isSel ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${t.active}</span>` : ''}</td>
+            <td class="py-2 pr-3 whitespace-nowrap"><span class="font-medium">${gpu.name}</span>${partBadge}${isSel ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${t.active}</span>` : ''}</td>
             <td class="py-2 px-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${stock.ths.toFixed(1)} @ ${stock.w.toFixed(0)} ${t.wUnit}</td>
             <td class="cell-opt py-2 px-2 font-mono whitespace-nowrap">${optLabel}</td>
             <td class="cell-speed py-2 px-2 font-mono whitespace-nowrap">${activePt.ths.toFixed(1)} @ ${activePt.w.toFixed(0)} ${t.wUnit}</td>
