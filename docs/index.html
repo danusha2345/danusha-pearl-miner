@@ -322,8 +322,10 @@
         ]
       },
       {
-        id: "rtx4090", name: "RTX 4090", arch: "Ada · 24 GB GDDR6X · 450 W · v30",
-        mclkLock: 810, coff: 300,
+        id: "rtx4090", name: "RTX 4090", arch: "Ada · 24 GB GDDR6X · 450 W · v30 + v0.2.1 VM",
+        mclkLock: 810, coff: 300, powerSave: 3,
+        biosNoteRu: "Проверено на разблокированной Vast.ai VM (v0.2.1): V3 на 1650 MHz (--mclk 810 --coff 330 --power-save 3 --deep-eco) достигает 214.13 TH/s @ 186.39 W (1.149 TH/W, +51% к стоку 341.0 TH/s @ 447 W); на V4 FP8 (bit-exact SIMT window32_opt) пик КПД на 1800 MHz — 1.37 TMAC/s @ 139.80 W (9.75 GMAC/W).",
+        biosNoteEn: "Verified on unlocked Vast.ai VM (v0.2.1): V3 at 1650 MHz (--mclk 810 --coff 330 --power-save 3 --deep-eco) reaches 214.13 TH/s @ 186.39 W (1.149 TH/W, +51% vs 341.0 TH/s @ 447 W stock); on V4 FP8 (bit-exact SIMT window32_opt) peak efficiency at 1800 MHz is 1.37 TMAC/s @ 139.80 W (9.75 GMAC/W).",
         stock: { sm: 2728, mem: 10251, ths: 352.19, w: 400.4, temp: 66 },
         curve: [
           { sm: 1200, ths: 155.79, w: 134.4, temp: 49 },
@@ -339,8 +341,33 @@
           { sm: 2850, ths: 368.04, w: 369.2, temp: 66 }
         ],
         v4Kind: "ada",
-        v4Stock: null,
-        v4Curve: null
+        v4Stock: { sm: 2715, ths: 2.23, w: 301.4, temp: 62 },
+        v4Curve: [
+          { sm: 1500, ths: 1.16, w: 121.0, temp: 51 },
+          { sm: 1800, ths: 1.37, w: 139.8, temp: 53 },
+          { sm: 2100, ths: 1.73, w: 179.5, temp: 56 }
+        ]
+      },
+      {
+        id: "rtx4070tis", name: "RTX 4070 Ti SUPER", arch: "Ada · 16 GB GDDR6X · 285 W · v0.2.1 VM",
+        mclkLock: 810, coff: 250, powerSave: 3,
+        biosNoteRu: "Полный V/F-замер v0.2.1 на разблокированной Vast.ai VM (V3 + V4 FP8): V3 сток 182.38 TH/s @ 276.63 W (0.659 TH/W), пик КПД на 2400 MHz (--mclk 810 --coff 200 --power-save 3 --deep-eco) — 159.19 TH/s @ 167.25 W (0.952 TH/W, +44.4% к стоку); V4 (bit-exact SIMT window32_opt) пик на 1800 MHz — 0.72 TMAC/s @ 82.20 W (8.75 GMAC/W, +38.9%).",
+        biosNoteEn: "Full v0.2.1 V/F sweep on unlocked Vast.ai VM (V3 + V4 FP8): V3 stock 182.38 TH/s @ 276.63 W (0.659 TH/W), peak efficiency at 2400 MHz (--mclk 810 --coff 200 --power-save 3 --deep-eco) reaches 159.19 TH/s @ 167.25 W (0.952 TH/W, +44.4% vs stock); V4 (bit-exact SIMT window32_opt) peaks at 1800 MHz — 0.72 TMAC/s @ 82.20 W (8.75 GMAC/W, +38.9%).",
+        stock: { sm: 2760, mem: 10251, ths: 182.38, w: 276.6, temp: 65.1 },
+        curve: [
+          { sm: 1200, ths: 79.84, w: 87.7, temp: 43.8 },
+          { sm: 1500, ths: 99.74, w: 110.8, temp: 48.2 },
+          { sm: 1800, ths: 119.62, w: 128.1, temp: 52.8 },
+          { sm: 2100, ths: 139.42, w: 147.0, temp: 55.8 },
+          { sm: 2400, ths: 159.19, w: 167.3, temp: 58.6 }
+        ],
+        v4Kind: "ada",
+        v4Stock: { sm: 2790, ths: 1.22, w: 192.7, temp: 59.3 },
+        v4Curve: [
+          { sm: 1500, ths: 0.62, w: 75.1, temp: 44.2 },
+          { sm: 1800, ths: 0.72, w: 82.2, temp: 46.4 },
+          { sm: 2100, ths: 0.92, w: 111.0, temp: 50.0 }
+        ]
       },
       {
         id: "rtx6000ada", name: "RTX 6000 Ada", arch: "Ada Workstation · 48 GB GDDR6 ECC · 300 W",
@@ -1128,14 +1155,17 @@
       else { biosNote.classList.add("hidden"); }
 
       if (gpu.v4Stock) {
-        const sEff = (gpu.v4Stock.ths / gpu.v4Stock.w).toFixed(3);
+        const sRatio = gpu.v4Stock.ths / gpu.v4Stock.w;
+        const sEff = sRatio < 0.1 ? `${(sRatio * 1000).toFixed(2)} GMAC/W` : sRatio.toFixed(3);
         let bestV4 = gpu.v4Stock;
         (gpu.v4Curve || []).forEach(p => { if ((p.ths / p.w) > (bestV4.ths / bestV4.w)) bestV4 = p; });
-        let html = `${t.stock}: <b class="text-[var(--foreground)]">${gpu.v4Stock.ths.toFixed(1)} TMAC/s</b> @ ${gpu.v4Stock.w.toFixed(0)} ${t.wUnit} (${sEff})`;
+        const fmtTmac = v => v < 10 ? v.toFixed(2) : v.toFixed(1);
+        let html = `${t.stock}: <b class="text-[var(--foreground)]">${fmtTmac(gpu.v4Stock.ths)} TMAC/s</b> @ ${gpu.v4Stock.w.toFixed(0)} ${t.wUnit} (${sEff})`;
         if (bestV4 !== gpu.v4Stock) {
-          const uEff = (bestV4.ths / bestV4.w).toFixed(3);
+          const uRatio = bestV4.ths / bestV4.w;
+          const uEff = uRatio < 0.1 ? `${(uRatio * 1000).toFixed(2)} GMAC/W` : uRatio.toFixed(3);
           const pct = (((bestV4.ths / bestV4.w) / (gpu.v4Stock.ths / gpu.v4Stock.w) - 1) * 100).toFixed(0);
-          html += `<br>Peak UV (${snapClk15(bestV4.sm)} MHz): <b class="text-[var(--success)]">${bestV4.ths.toFixed(1)} TMAC/s</b> @ ${bestV4.w.toFixed(0)} ${t.wUnit} (${uEff}, +${pct}%)`;
+          html += `<br>Peak UV (${snapClk15(bestV4.sm)} MHz): <b class="text-[var(--success)]">${fmtTmac(bestV4.ths)} TMAC/s</b> @ ${bestV4.w.toFixed(0)} ${t.wUnit} (${uEff}, +${pct}%)`;
         }
         $("v4Stats").innerHTML = html;
       } else {
