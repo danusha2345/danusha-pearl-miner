@@ -20,7 +20,7 @@
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
 - **智能矿池屏蔽诊断（`[danusha][NET-DIAG]`）** — 自动识别 DNS 劫持、TLS SNI DPI 阻断或 IP 封锁并在 Web UI 显示提示，推荐使用代理 `--proxy socks5://...` 或 `--pool-auto-ping` 多矿池故障转移。
 - 极低 CPU 占用（Blocking Sync 多卡矿机省电 `50–100 W`），内置超频与降压（`--preset quiet|eco|balanced|max`、`--cclk`、`--mclk`、`--coff`、`--moff`、`--pl`、Windows `--vf-lock-mv`）、风扇温控（`--fan-eco`、`--fan`、`--target-temp`）、Linux `--deep-eco` / `--pcie-gen`、单卡 Watchdog、`--update`（SHA-256）、后台礼让模式（`--yield-gpu`）、多矿池故障转移、Web 仪表盘与 HTTP JSON API。
-- 📊 **[交互式功耗 / 能效 / 收益计算器（V3 & V4）](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 张显卡实测曲线、自定义电价与一键复制启动参数。
+- 📊 **[交互式功耗 / 能效 / 收益计算器（V3 & V4）](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 张显卡实测曲线、自定义电价与一键复制启动参数。
 - 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
 - 开发者抽水：**1%**。
 
@@ -110,9 +110,15 @@ cd danusha-pearl-miner-linux-x64
 - `--find-undervolt` / `--uv-margin 30` — 自动降压扫描（含 `Stock vs Tuned` 对比与默认 `-30 MHz` 24/7 稳定余量）。
 - `--save-profile rig.json` / `--profile rig.json` — 保存与加载单卡 JSON 调优配置。
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — 内置核心/显存锁频、频率偏移与功耗上限（支持按卡逗号分隔，如 `--coff 300,255`）。
-- `--pool-auto-ping` — 自动测速选择最低延迟矿池。
+- `--lock-mclk MHz` / `--force-low-mclk` — 显存锁频（`nvidia-smi -lmc`）或解除 V4 `< 1500 MHz` 下限限制；`--mclk 810` 若跳升至 P3 `5001 MHz` 会自动限制为 `[405, 810]`。
+- `--xbar-ratio R`（`--fabric-clock-ratio`，`0.45..1.00`）/ `--fabric-min-mv mV` / `--nvrm-probe` — Windows（`D3DKMTEscape`）与 Linux（`/dev/nvidiactl`）XBAR 总线分频与 MSVDD 降压控制（需配合 `--cclk`；例如 RTX 3090 `--xbar-ratio 0.6` 可将 MSVDD 从 `937` 降至 `750 mV`）。
+- `--power-save 0..3` — V3 内核省电档位（支持逗号分隔按卡设置，如 `--power-save 2,1,2`）。
+- `--eff-tune [PCT]` — 4 阶段防崩溃在线能效自动调优（`MCLK -> --power-save -> Vcore/NVRM -> --coff`，默认最大算力降幅 `3.0%`）。
+- `--pool-auto-ping` / `--proxy socks5://...` — 自动测速选择最低延迟矿池，并支持 SOCKS5 代理。
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — 内置 GPU 稳定性（Compute SDC + Vdroop）与显存诊断测试（4 种显存模式 + GDDR6X/7 EDC 重传检测 + NVML `RemappedRows`；退出码 `0=PASS`, `2=WARN`, `1=FAIL`）。
-- `--reset-gpus` — 立即恢复所有显卡默认频率/功耗/风扇并退出。
+- `--reset-gpus` — 立即恢复所有显卡默认频率/功耗/风扇/VF 曲线及 NVRM XBAR 并退出。
+- `--vf-lock-mv mV` / `--vcore-target mV`（`--override-voltage-cap` 支持 `575..699 mV`）— Windows NVAPI 逐点 VF 曲线锁压（无需 Afterburner）。
+- `--fan-eco` / `--target-temp 52` / `--fan 70,65` — 智能风扇温控与固定转速（退出自动恢复）。
 - `--yield-gpu` — 检测到游戏 / 3D / AI 负载时自动暂停。
 - `--max-temp 80` — 温度保护阈值。
-- `--api-port 4067` — Web 监控面板与 HTTP JSON API（`http://127.0.0.1:4067`）。
+- `--api-port 4067` / `--oc-live`（`--api-control`）— Web 监控面板、在线超频调优与 HTTP JSON API（`http://127.0.0.1:4067`）。

@@ -20,7 +20,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
 - **ISP / IP / DPI Pool-Block Auto-Diagnostics (`[danusha][NET-DIAG]`)** — detects DNS sinkholes (`127.0.0.1` / `0.0.0.0`), TLS SNI DPI resets, and ISP IP/port blocks while internet is online, surfaces a Web UI alert banner, and suggests `--proxy socks5://...` / backup mirrors / `--pool-auto-ping`.
 - Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU Watchdog, `--update` (SHA-256), background yield mode (`--yield-gpu`), pool failover, web dashboard, and HTTP JSON API.
-- 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 real measured GPUs, custom power rates, and copyable launch flags.
+- 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 real measured GPUs, custom power rates, and copyable launch flags.
 - 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
 
@@ -111,10 +111,14 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--find-undervolt` / `--uv-margin 30` — automatic undervolt scanner with `Stock vs Tuned` summary and safe 24/7 margin (`-30 MHz` default).
 - `--save-profile rig.json` / `--profile rig.json` — save and load per-GPU tuning profiles in JSON (CLI flags override profile values).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit (comma-separated, e.g. `--coff 300,255`).
-- `--pool-auto-ping` — concurrent TCP latency probe to automatically pick the lowest-ping pool.
+- `--lock-mclk MHz` / `--force-low-mclk` — explicit `nvidia-smi -lmc` lock or V4 `< 1500 MHz` floor override; auto-caps `[405, 810]` if `--mclk 810` jumps to P3 `5001 MHz`.
+- `--xbar-ratio R` (`--fabric-clock-ratio`, `0.45..1.00`) / `--fabric-min-mv mV` / `--nvrm-probe` — RMControl XBAR clock ratio and MSVDD floor scaling on Windows (`D3DKMTEscape`) and Linux (`/dev/nvidiactl`, requires `--cclk`; e.g. `--xbar-ratio 0.6` drops RTX 3090 MSVDD `937 → 750 mV`).
+- `--power-save 0..3` — V3 kernel power-save tier (supports per-GPU CSV, e.g. `--power-save 2,1,2`).
+- `--eff-tune [PCT]` — 4-stage crash-safe online efficiency auto-tuner (`MCLK -> --power-save -> Vcore/NVRM -> --coff`, max hashrate drop `PCT%`, default `3.0%`).
+- `--pool-auto-ping` / `--proxy socks5://...` — concurrent TCP latency probe to pick the fastest pool, plus SOCKS5 proxy support.
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — built-in GPU stability (Compute SDC + Vdroop) & VRAM diagnostic (4 patterns + GDDR6X/7 EDC replay detector + NVML `RemappedRows`; exit codes `0=PASS`, `2=WARN`, `1=FAIL`).
-- `--reset-gpus` — immediately restore stock clocks, offsets, PL, fans, and VF curve, then exit.
-- `--vf-lock-mv mV` — per-point NVAPI VF curve lock on Windows (no Afterburner needed).
+- `--reset-gpus` — immediately restore stock clocks, offsets, PL, fans, VF curve, and NVRM XBAR, then exit.
+- `--vf-lock-mv mV` / `--vcore-target mV` (`--override-voltage-cap` for `575..699 mV`) — per-point NVAPI VF curve lock on Windows (no Afterburner needed).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — fan control (NVIDIA + AMD Linux, auto-restores on exit).
 - `--deep-eco` / `--pcie-gen 2` — PCIe link downgrade & unused HDA/USB controller unbind (Linux root).
 - `--amd-vo -80` / `--amd-sclk MHz` / `--amd-soc-floor` — native AMD RDNA3/RDNA4 Linux sysfs tuning.
@@ -122,4 +126,4 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--update` — fail-closed SHA-256 self-updater.
 - `--yield-gpu` — automatically pause when games / 3D / LLM workloads run.
 - `--max-temp 80` — thermal protection limit.
-- `--api-port 4067` — web dashboard & HTTP JSON API (`http://127.0.0.1:4067`).
+- `--api-port 4067` / `--oc-live` (`--api-control`) — web dashboard, Live OC, and `--eff-tune` controls (`http://127.0.0.1:4067`).

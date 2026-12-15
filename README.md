@@ -20,7 +20,7 @@
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) с бит-точным V4 + sysfs (`--pl`, `--cclk`).
 - **Умная диагностика сети и блокировок пулов (`[danusha][NET-DIAG]`)** — автоматически определяет DNS-заглушки (`127.0.0.1` / `0.0.0.0`), DPI/ТСПУ-сбросы TLS и блокировки IP/портов провайдером, выводит баннер в Web UI и подсказывает RU-зеркала / `--proxy socks5://...` / `--pool-auto-ping`.
 - Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный Watchdog, `--update` (SHA-256), фоновый режим (`--yield-gpu`), failover пулов, веб-панель и HTTP JSON API.
-- 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 13 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
+- 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
 - 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
 
@@ -111,10 +111,14 @@ cd danusha-pearl-miner-linux-x64
 - `--find-undervolt` / `--uv-margin 30` — автоподбор андервольта со сводкой `Stock vs Tuned` и безопасным запасом стабильности 24/7 (`-30 MHz` по умолчанию).
 - `--save-profile rig.json` / `--profile rig.json` — сохранение и загрузка по-карточного профиля в JSON (флаги CLI переопределяют профиль).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам, напр. `--coff 300,255`).
-- `--pool-auto-ping` — автоматический замер TCP-пинга и выбор ближайшего пула из списка `-o`.
+- `--lock-mclk MHz` / `--force-low-mclk` — принудительная фиксация памяти (`nvidia-smi -lmc`) или снятие защиты `< 1500 MHz` в V4; при скачке `--mclk 810` в `5001 MHz` срабатывает авто-ограничение `[405, 810]`.
+- `--xbar-ratio R` (`--fabric-clock-ratio`, `0.45..1.00`) / `--fabric-min-mv mV` / `--nvrm-probe` — управление делителем шины XBAR и нижним порогом MSVDD на Windows (`D3DKMTEscape`) и Linux (`/dev/nvidiactl`, требуется `--cclk`; пример на RTX 3090: `--xbar-ratio 0.6` снижает MSVDD с `937` до `750 mV`).
+- `--power-save 0..3` — режимы энергосбережения ядра V3 (поддерживает списки через запятую по картам, напр. `--power-save 2,1,2`).
+- `--eff-tune [PCT]` — 4-этапный онлайн-автотюнер эффективности (`MCLK -> --power-save -> Vcore/NVRM -> --coff/-24x7` с макс. просадкой хэшрейта `PCT%`, по умолчанию `3.0%`).
+- `--pool-auto-ping` / `--proxy socks5://...` — автоматический замер TCP-пинга до пулов `-o` и обход блокировок через SOCKS5.
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — встроенный тест стабильности GPU (Compute SDC + Vdroop) и видеопамяти (4 паттерна + детектор GDDR6X/7 EDC-реплеев + NVML `RemappedRows`; коды возврата `0=PASS`, `2=WARN`, `1=FAIL`).
-- `--reset-gpus` — мгновенный сброс всех настроек GPU (частоты, офсеты, PL, кулеры, VF) в сток и выход.
-- `--vf-lock-mv mV` — поточечная фиксация VF-кривой через NVAPI на Windows (без Afterburner).
+- `--reset-gpus` — мгновенный сброс всех настроек GPU (частоты, офсеты, PL, кулеры, VF-кривая и NVRM XBAR) в сток и выход.
+- `--vf-lock-mv mV` / `--vcore-target mV` (`--override-voltage-cap` для `575..699 mV`) — поточечная фиксация VF-кривой через NVAPI на Windows (без Afterburner).
 - `--fan-eco` / `--target-temp 52` / `--fan 70,65` / `--fan-min` / `--fan-max` — управление кулерами (NVIDIA + AMD Linux, авто-возврат при выходе).
 - `--deep-eco` / `--pcie-gen 2` — снижение PCIe-линка и отключение неиспользуемых HDA/USB контроллеров (Linux root).
 - `--amd-vo -80` / `--amd-sclk MHz` / `--amd-soc-floor` — нативный sysfs-тюнинг AMD RDNA3/RDNA4 на Linux.
@@ -122,4 +126,4 @@ cd danusha-pearl-miner-linux-x64
 - `--update` — безопасное автообновление с проверкой SHA-256.
 - `--yield-gpu` — автоматическая пауза майнинга при запуске игр / 3D / LLM.
 - `--max-temp 80` — температурная защита.
-- `--api-port 4067` — веб-дашборд и HTTP JSON API (`http://127.0.0.1:4067`).
+- `--api-port 4067` / `--oc-live` (`--api-control`) — веб-дашборд, Live OC и `--eff-tune` из браузера (`http://127.0.0.1:4067`).
