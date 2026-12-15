@@ -14,12 +14,12 @@
 
 ## Основные возможности
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (`v0.2.0`: SM86/SM90 V3 рекордная эффективность + `--xbar-ratio` + `--power-save 0..3` + онлайн-автотюнер `--eff-tune`, а также V4 0-ms GPU prep & Mega-Grid `x8` на Blackwell/Hopper и автоматический перезапуск V3↔V4 при `--algo auto`).
+- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (`v0.2.1`: двойная асинхронная буферизация V4 FP8 и 0-spill ядра, SM86/SM90 V3 рекордная эффективность + `--xbar-ratio` + `--power-save 0..3` + онлайн-автотюнер `--eff-tune` с кэшем по GPU UUID и учётом `--kwh-price`/`--coin-rev`, пресет `--preset safe-12v`).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) — автоматический выбор оптимального CUDA-бэкенда и резервный универсальный PTX при сбоях драйвера.
 - **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4 (бит-точный `Device::B200` `window32_opt`, `0` register spills) + встроенный sysfs-тюнинг (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) с бит-точным V4 + sysfs (`--pl`, `--cclk`).
 - **Умная диагностика сети и блокировок пулов (`[danusha][NET-DIAG]`)** — автоматически определяет DNS-заглушки (`127.0.0.1` / `0.0.0.0`), DPI/ТСПУ-сбросы TLS и блокировки IP/портов провайдером, выводит баннер в Web UI и подсказывает RU-зеркала / `--proxy socks5://...` / `--pool-auto-ping`.
-- Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный Watchdog, `--update` (SHA-256), фоновый режим (`--yield-gpu`), failover пулов, веб-панель и HTTP JSON API.
+- Минимальная нагрузка на CPU (Blocking Sync экономит `50–100 Вт` на ригах), встроенный разгон/даунвольт (`--preset quiet|eco|balanced|max|safe-12v`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), авто-включение Linux `persistence mode` при блокировке частот, управление кулерами (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, по-карточный + Stratum Watchdog (`90с` тихий пул / `15с` зависшая шара), умный failover/failback пулов, webhook-алерты (`--alert-webhook` Discord/Telegram/JSON), `--update` (SHA-256), `--yield-gpu`, веб-панель и HTTP JSON API.
 - 📊 **[Интерактивный калькулятор мощности, эффективности и профита (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 реально замеренных видеокарт, тарифы СПб/Москвы/коммерческие/двухтарифные + ручной ввод.
 - 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
@@ -49,7 +49,7 @@
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
 | **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
-| **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
+| **RTX 3080** | Ampere | `127.3` | `367 W` · `0.347` *(eco **`0.592`**)* | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | **`99.2`** *(OC `107.1`)* | `142 W` · `0.699` *(eco **`1.614`**)* | `48.1` | `143 W` · `0.336` |
 | **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | B200 `window32` | — |
 | **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | SIMT | — |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 ### HiveOS (1-click Custom Miner)
 В Flight Sheet выберите **Custom** → **Setup Miner Config** и вставьте **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz
 ```
-*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz`)*
+*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(опционально)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.0-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.1-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```
@@ -107,14 +107,15 @@ cd danusha-pearl-miner-linux-x64
 - `--algo auto|v3|v4` — режим алгоритма (по умолчанию `auto`).
 - `--backend auto|cuda|hip|xmx` — выбор GPU-бэкенда на Linux (по умолчанию `auto`).
 - `-d 0,1` — выбор конкретных GPU.
-- `--preset quiet|eco|balanced|max` — готовые профили частот и андервольта под вашу карту (поддерживает списки через запятую для смешанных ригов).
+- `--preset quiet|eco|balanced|max|safe-12v` — готовые профили частот и андервольта под вашу карту (`safe-12v` / `safe` добавляет безопасные анти-спайк PL-лимиты для `12VHPWR`/`12V-2x6`, поддерживает списки через запятую).
 - `--find-undervolt` / `--uv-margin 30` — автоподбор андервольта со сводкой `Stock vs Tuned` и безопасным запасом стабильности 24/7 (`-30 MHz` по умолчанию).
 - `--save-profile rig.json` / `--profile rig.json` — сохранение и загрузка по-карточного профиля в JSON (флаги CLI переопределяют профиль).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — настройка частот, смещения ядра/памяти и лимита мощности (через запятую по картам, напр. `--coff 300,255`).
 - `--lock-mclk MHz` / `--force-low-mclk` — принудительная фиксация памяти (`nvidia-smi -lmc`) или снятие защиты `< 1500 MHz` в V4; при скачке `--mclk 810` в `5001 MHz` срабатывает авто-ограничение `[405, 810]`.
 - `--xbar-ratio R` (`--fabric-clock-ratio`, `0.45..1.00`) / `--fabric-min-mv mV` / `--nvrm-probe` — управление делителем шины XBAR и нижним порогом MSVDD на Windows (`D3DKMTEscape`) и Linux (`/dev/nvidiactl`, требуется `--cclk`; пример на RTX 3090: `--xbar-ratio 0.6` снижает MSVDD с `937` до `750 mV`).
 - `--power-save 0..3` — режимы энергосбережения ядра V3 (поддерживает списки через запятую по картам, напр. `--power-save 2,1,2`).
-- `--eff-tune [PCT]` — 4-этапный онлайн-автотюнер эффективности (`MCLK -> --power-save -> Vcore/NVRM -> --coff/-24x7` с макс. просадкой хэшрейта `PCT%`, по умолчанию `3.0%`).
+- `--eff-tune [PCT]` / `--retune` / `--kwh-price USD` / `--coin-rev USD` — 4-этапный онлайн-автотюнер эффективности (`MCLK -> --power-save -> Vcore/NVRM -> --coff`, макс. просадка `PCT%`, по умолчанию `3.0%`) с кэшем профилей по GPU UUID (`danusha_eff_tuned_profile.json`, `--retune` переподбирает) и оптимизацией чистого профита `$/день` с учётом розетки.
+- `--alert-webhook URL` / `--alert-drop-pct PCT` (`20`) / `--alert-temp C` (`85`) / `--alert-cooldown S` (`300`) — неблокирующие уведомления о перегреве, просадке хэшрейта, перезапуске GPU и failover пула в Discord / Telegram Bot API / generic JSON webhook.
 - `--pool-auto-ping` / `--proxy socks5://...` — автоматический замер TCP-пинга до пулов `-o` и обход блокировок через SOCKS5.
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — встроенный тест стабильности GPU (Compute SDC + Vdroop) и видеопамяти (4 паттерна + детектор GDDR6X/7 EDC-реплеев + NVML `RemappedRows`; коды возврата `0=PASS`, `2=WARN`, `1=FAIL`).
 - `--reset-gpus` — мгновенный сброс всех настроек GPU (частоты, офсеты, PL, кулеры, VF-кривая и NVRM XBAR) в сток и выход.

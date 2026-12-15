@@ -14,12 +14,12 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.0`: SM86/SM90 V3 efficiency optimizations + `--xbar-ratio` + `--power-save 0..3` + 4-stage online `--eff-tune` auto-tuner, V4 0-ms GPU prep & Mega-Grid `x8`, and seamless V3↔V4 switching with `--algo auto`).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.1`: async double-buffered V4 FP8 pipeline & 0-spill kernels, SM86/SM90 V3 efficiency optimizations + `--xbar-ratio` + `--power-save 0..3` + `--eff-tune` GPU-UUID profile cache with `--kwh-price`/`--coin-rev`, and `--preset safe-12v`).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
 - **ISP / IP / DPI Pool-Block Auto-Diagnostics (`[danusha][NET-DIAG]`)** — detects DNS sinkholes (`127.0.0.1` / `0.0.0.0`), TLS SNI DPI resets, and ISP IP/port blocks while internet is online, surfaces a Web UI alert banner, and suggests `--proxy socks5://...` / backup mirrors / `--pool-auto-ping`.
-- Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU Watchdog, `--update` (SHA-256), background yield mode (`--yield-gpu`), pool failover, web dashboard, and HTTP JSON API.
+- Minimal CPU overhead (Blocking Sync saves `50–100 W` on multi-GPU rigs), built-in tuning (`--preset quiet|eco|balanced|max|safe-12v`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, Windows `--vf-lock-mv`), auto Linux persistence mode on clock locks, fan control (`--fan-eco`, `--fan`, `--target-temp`), Linux `--deep-eco` / `--pcie-gen`, per-GPU + Stratum Watchdog (`90s` silent pool / `15s` unacked share), health-score pool failover/failback, webhook alerts (`--alert-webhook`), `--update` (SHA-256), `--yield-gpu`, web dashboard, and HTTP JSON API.
 - 📊 **[Interactive GPU Power, Efficiency & Profitability Calculator (V3 & V4)](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 real measured GPUs, custom power rates, and copyable launch flags.
 - 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
@@ -49,7 +49,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
 | **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
-| **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
+| **RTX 3080** | Ampere | `127.3` | `367 W` · `0.347` *(eco **`0.592`**)* | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | **`99.2`** *(OC `107.1`)* | `142 W` · `0.699` *(eco **`1.614`**)* | `48.1` | `143 W` · `0.336` |
 | **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | B200 `window32` | — |
 | **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | SIMT | — |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.0-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.1-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -107,14 +107,15 @@ Self-test & benchmark on **AMD Radeon RX (Linux ROCm)**:
 - `--algo auto|v3|v4` — algorithm mode (default `auto`).
 - `--backend auto|cuda|hip|xmx` — GPU backend on Linux (default `auto`).
 - `-d 0,1` — select specific GPUs.
-- `--preset quiet|eco|balanced|max` — built-in per-GPU frequency & undervolt presets (supports comma-separated lists for mixed rigs).
+- `--preset quiet|eco|balanced|max|safe-12v` — built-in per-GPU frequency & undervolt presets (`safe-12v` / `safe` adds anti-spike PL caps for `12VHPWR`/`12V-2x6` connectors; supports comma-separated lists).
 - `--find-undervolt` / `--uv-margin 30` — automatic undervolt scanner with `Stock vs Tuned` summary and safe 24/7 margin (`-30 MHz` default).
 - `--save-profile rig.json` / `--profile rig.json` — save and load per-GPU tuning profiles in JSON (CLI flags override profile values).
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — per-GPU clock lock, core/memory offset, and power limit (comma-separated, e.g. `--coff 300,255`).
 - `--lock-mclk MHz` / `--force-low-mclk` — explicit `nvidia-smi -lmc` lock or V4 `< 1500 MHz` floor override; auto-caps `[405, 810]` if `--mclk 810` jumps to P3 `5001 MHz`.
 - `--xbar-ratio R` (`--fabric-clock-ratio`, `0.45..1.00`) / `--fabric-min-mv mV` / `--nvrm-probe` — RMControl XBAR clock ratio and MSVDD floor scaling on Windows (`D3DKMTEscape`) and Linux (`/dev/nvidiactl`, requires `--cclk`; e.g. `--xbar-ratio 0.6` drops RTX 3090 MSVDD `937 → 750 mV`).
 - `--power-save 0..3` — V3 kernel power-save tier (supports per-GPU CSV, e.g. `--power-save 2,1,2`).
-- `--eff-tune [PCT]` — 4-stage crash-safe online efficiency auto-tuner (`MCLK -> --power-save -> Vcore/NVRM -> --coff`, max hashrate drop `PCT%`, default `3.0%`).
+- `--eff-tune [PCT]` / `--retune` / `--kwh-price USD` / `--coin-rev USD` — 4-stage crash-safe online efficiency auto-tuner (`MCLK -> --power-save -> Vcore/NVRM -> --coff`, max hashrate drop `PCT%`, default `3.0%`) with GPU-UUID profile caching (`danusha_eff_tuned_profile.json`, use `--retune` to force re-tune) and power-cost net profit optimization.
+- `--alert-webhook URL` / `--alert-drop-pct PCT` (`20`) / `--alert-temp C` (`85`) / `--alert-cooldown S` (`300`) — non-blocking Discord / Telegram Bot API / generic JSON webhook alerts for high temp, hashrate drops, GPU hangs, and pool failovers.
 - `--pool-auto-ping` / `--proxy socks5://...` — concurrent TCP latency probe to pick the fastest pool, plus SOCKS5 proxy support.
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — built-in GPU stability (Compute SDC + Vdroop) & VRAM diagnostic (4 patterns + GDDR6X/7 EDC replay detector + NVML `RemappedRows`; exit codes `0=PASS`, `2=WARN`, `1=FAIL`).
 - `--reset-gpus` — immediately restore stock clocks, offsets, PL, fans, VF curve, and NVRM XBAR, then exit.

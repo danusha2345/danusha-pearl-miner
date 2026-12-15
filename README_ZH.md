@@ -14,12 +14,12 @@
 
 ## 核心特性
 
-- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.2.0`：SM86/SM90 V3 能效优化 + `--xbar-ratio` + `--power-save 0..3` + 4 阶段在线 `--eff-tune` 自动调优、V4 GPU 零耗时预处理与 Mega-Grid `x8` 及 `--algo auto` 无缝切换）。
+- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.2.1`：V4 双缓冲异步处理与零溢出内核、SM86/SM90 V3 能效优化 + `--xbar-ratio` + `--power-save 0..3` + 按 GPU UUID 缓存的在线 `--eff-tune` 与 `--kwh-price`/`--coin-rev` 净收益调优、`--preset safe-12v`）。
 - 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 5000/6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端及通用 PTX 灾备。
 - 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4 与 RDNA3 的 V3 及比特精确 `Device::B200` `window32_opt` V4 加速（`0` 寄存器溢出）+ 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
 - **智能矿池屏蔽诊断（`[danusha][NET-DIAG]`）** — 自动识别 DNS 劫持、TLS SNI DPI 阻断或 IP 封锁并在 Web UI 显示提示，推荐使用代理 `--proxy socks5://...` 或 `--pool-auto-ping` 多矿池故障转移。
-- 极低 CPU 占用（Blocking Sync 多卡矿机省电 `50–100 W`），内置超频与降压（`--preset quiet|eco|balanced|max`、`--cclk`、`--mclk`、`--coff`、`--moff`、`--pl`、Windows `--vf-lock-mv`）、风扇温控（`--fan-eco`、`--fan`、`--target-temp`）、Linux `--deep-eco` / `--pcie-gen`、单卡 Watchdog、`--update`（SHA-256）、后台礼让模式（`--yield-gpu`）、多矿池故障转移、Web 仪表盘与 HTTP JSON API。
+- 极低 CPU 占用（Blocking Sync 多卡矿机省电 `50–100 W`），内置超频与降压（`--preset quiet|eco|balanced|max|safe-12v`、`--cclk`、`--mclk`、`--coff`、`--moff`、`--pl`、Windows `--vf-lock-mv`）、Linux 锁频自动开启 Persistence Mode、风扇温控（`--fan-eco`、`--fan`、`--target-temp`）、Linux `--deep-eco` / `--pcie-gen`、单卡 + Stratum Watchdog、智能故障转移与主池回切、Webhook 告警（`--alert-webhook`）、`--update`（SHA-256）、`--yield-gpu`、Web 仪表盘与 HTTP JSON API。
 - 📊 **[交互式功耗 / 能效 / 收益计算器（V3 & V4）](https://danusha2345.github.io/danusha-pearl-miner/)** — 16 张显卡实测曲线、自定义电价与一键复制启动参数。
 - 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
 - 开发者抽水：**1%**。
@@ -49,7 +49,7 @@
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
 | **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
-| **RTX 3080** | Ampere | `121.4` | `312 W` · `0.389` | SIMT | — |
+| **RTX 3080** | Ampere | `127.3` | `367 W` · `0.347` *(eco **`0.592`**)* | SIMT | — |
 | **RTX 5060 Ti** | Blackwell | **`99.2`** *(OC `107.1`)* | `142 W` · `0.699` *(eco **`1.614`**)* | `48.1` | `143 W` · `0.336` |
 | **AMD RX 7900 XTX** *(ROCm)* | RDNA3 | **`92.4`** | `~355 W` · `~0.260` | B200 `window32` | — |
 | **RTX 4060 Ti** *(16 GB)* | Ada | **`93.8`** *(OC `98.0`)* | `157 W` · `0.599` *(eco **`1.094`**)* | SIMT | — |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS（一键 Custom Miner）
 在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz
 ```
-*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz`）*
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.1/danusha_pearl_miner-0.2.1-hiveos.tar.gz`）*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
 
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
-tar -xzf danusha_pearl_miner-0.2.0-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.1-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -106,14 +106,15 @@ cd danusha-pearl-miner-linux-x64
 - `--algo auto|v3|v4` — 算法模式（默认 `auto`）。
 - `--backend auto|cuda|hip` — Linux 显卡后端选择（默认 `auto`）。
 - `-d 0,1` — 指定运行的 GPU。
-- `--preset quiet|eco|balanced|max` — 内置单卡预设（支持逗号分隔适配混合矿机）。
+- `--preset quiet|eco|balanced|max|safe-12v` — 内置单卡预设（`safe-12v` / `safe` 提供 `12VHPWR` 防峰值功耗上限，支持逗号分隔适配混合矿机）。
 - `--find-undervolt` / `--uv-margin 30` — 自动降压扫描（含 `Stock vs Tuned` 对比与默认 `-30 MHz` 24/7 稳定余量）。
 - `--save-profile rig.json` / `--profile rig.json` — 保存与加载单卡 JSON 调优配置。
 - `--cclk MHz` / `--mclk MHz` / `--coff MHz` / `--moff MHz` / `--pl W` — 内置核心/显存锁频、频率偏移与功耗上限（支持按卡逗号分隔，如 `--coff 300,255`）。
 - `--lock-mclk MHz` / `--force-low-mclk` — 显存锁频（`nvidia-smi -lmc`）或解除 V4 `< 1500 MHz` 下限限制；`--mclk 810` 若跳升至 P3 `5001 MHz` 会自动限制为 `[405, 810]`。
 - `--xbar-ratio R`（`--fabric-clock-ratio`，`0.45..1.00`）/ `--fabric-min-mv mV` / `--nvrm-probe` — Windows（`D3DKMTEscape`）与 Linux（`/dev/nvidiactl`）XBAR 总线分频与 MSVDD 降压控制（需配合 `--cclk`；例如 RTX 3090 `--xbar-ratio 0.6` 可将 MSVDD 从 `937` 降至 `750 mV`）。
 - `--power-save 0..3` — V3 内核省电档位（支持逗号分隔按卡设置，如 `--power-save 2,1,2`）。
-- `--eff-tune [PCT]` — 4 阶段防崩溃在线能效自动调优（`MCLK -> --power-save -> Vcore/NVRM -> --coff`，默认最大算力降幅 `3.0%`）。
+- `--eff-tune [PCT]` / `--retune` / `--kwh-price USD` / `--coin-rev USD` — 4 阶段在线能效调优（按 GPU UUID 缓存至 `danusha_eff_tuned_profile.json`，`--retune` 强制重调，并结合电价优化净收益）。
+- `--alert-webhook URL` / `--alert-drop-pct PCT` / `--alert-temp C` / `--alert-cooldown S` — Discord / Telegram / JSON Webhook 异步告警。
 - `--pool-auto-ping` / `--proxy socks5://...` — 自动测速选择最低延迟矿池，并支持 SOCKS5 代理。
 - `--gpu-test [quick|full]` / `--mem-test [quick|full]` — 内置 GPU 稳定性（Compute SDC + Vdroop）与显存诊断测试（4 种显存模式 + GDDR6X/7 EDC 重传检测 + NVML `RemappedRows`；退出码 `0=PASS`, `2=WARN`, `1=FAIL`）。
 - `--reset-gpus` — 立即恢复所有显卡默认频率/功耗/风扇/VF 曲线及 NVRM XBAR 并退出。
