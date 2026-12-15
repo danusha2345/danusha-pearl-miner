@@ -279,8 +279,10 @@
     // 100% real measured curves (V3 + V4)
     const GPUS = [
       {
-        id: "rtx5090", name: "RTX 5090", arch: "Blackwell · 32 GB GDDR7 · 575 W · v30",
+        id: "rtx5090", name: "RTX 5090", arch: "Blackwell · 32 GB GDDR7 · 575 W · v30 + v0.2.0",
         mclkLock: 810, coff: 500,
+        biosNoteRu: "Проверено на v0.2.0 (Vast.ai сток без OC-прав): V3 --power-save 0 = 435.24 TH/s @ 539.06 W (0.807 TH/W, A/R=4/0), --power-save 2 = 433.61 TH/s @ 541.90 W (A/R=10/0); V4 FP8 live = 27.60 TMAC/s сред. (23.08–29.63 TMAC/s) @ 323.06 W (A/R=2/0). Кривая OC на графике — полный прогон v30 при -lmc 810.",
+        biosNoteEn: "Verified on v0.2.0 (Vast.ai stock, no OC permissions): V3 --power-save 0 = 435.24 TH/s @ 539.06 W (0.807 TH/W, A/R=4/0), --power-save 2 = 433.61 TH/s @ 541.90 W (A/R=10/0); V4 FP8 live = 27.60 TMAC/s avg (23.08–29.63 TMAC/s) @ 323.06 W (A/R=2/0). Full OC V/F curve below is from v30 with -lmc 810.",
         stock: { sm: 2686, mem: 13801, ths: 442.15, w: 454.6, temp: 47 },
         curve: [
           { sm: 1400, ths: 219.17, w: 177.0, temp: 46 },
@@ -302,8 +304,10 @@
         ]
       },
       {
-        id: "rtxpro6000", name: "RTX PRO 6000 Max-Q", arch: "Blackwell WS · 96 GB GDDR7 · 300 W",
+        id: "rtxpro6000", name: "RTX PRO 6000 Max-Q", arch: "Blackwell WS · 96 GB GDDR7 · 300 W · v30 + v0.2.0",
         mclkLock: 810, coff: 300,
+        biosNoteRu: "Проверено на v0.2.0 (Vast.ai Max-Q сток без OC-прав): V3 --power-save 0 = 328.31 TH/s @ 269.81 W (1.217 TH/W, A/R=3/0), --power-save 2 = 326.38 TH/s @ 269.42 W (1.211 TH/W, A/R=2/0); V4 FP8 live = 29.65 TMAC/s (29.01–30.30 TMAC/s) @ 216.51 W (136.9 GMAC/W, A/R=4/0). Кривая OC — полный прогон v30 при -lmc 810.",
+        biosNoteEn: "Verified on v0.2.0 (Vast.ai Max-Q stock, no OC permissions): V3 --power-save 0 = 328.31 TH/s @ 269.81 W (1.217 TH/W, A/R=3/0), --power-save 2 = 326.38 TH/s @ 269.42 W (1.211 TH/W, A/R=2/0); V4 FP8 live = 29.65 TMAC/s (29.01–30.30 TMAC/s) @ 216.51 W (136.9 GMAC/W, A/R=4/0). Full OC V/F curve below is from v30 with -lmc 810.",
         stock: { sm: 2016, mem: 13365, ths: 349.29, w: 286.0, temp: 42 },
         curve: [
           { sm: 1395, ths: 244.36, w: 157.2, temp: 60 },
