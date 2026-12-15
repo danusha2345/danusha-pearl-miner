@@ -14,7 +14,7 @@
 
 ## 核心特性
 
-- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.2.2`：修复 `535–620+` Linux 驱动下的 RMControl `NV0000_ATTACH_IDS`/`NV_ESC_REGISTER_FD` 初始化、恢复 HiveOS 脚本、Ubuntu 22.04 `GLIBC 2.34` 兼容构建、`libnvidia-ml.so.1` 多路径探测、空闲 P8 误判修复及 AMD/Intel `hwmon` 支持，保留 V4 双缓冲异步与 UUID `--eff-tune` 缓存）。
+- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.2.3`：修复 V3 断线重连后任务代次与 `req_id` 对应、V4 温控/空闲阻塞式 `pause` 确认、移除 V4 校验上限与丢包计数、严格校验与去重 `-d` 设备列表 across CUDA/HIP/XMX、按时间切片的 1% V4 抽水、基准与诊断诚实输出 `NO_DATA`、原子化 `--eff-tune` 缓存与 `--update` 失败回滚等 18 项稳定性修复；延续 `v0.2.2` Linux 驱动 `535–620+` RMControl、`GLIBC 2.34` 与 HiveOS 支持）。
 - 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 5000/6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端及通用 PTX 灾备。
 - 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4 与 RDNA3 的 V3 及比特精确 `Device::B200` `window32_opt` V4 加速（`0` 寄存器溢出）+ 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS（一键 Custom Miner）
 在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz
 ```
-*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz`）*
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz`）*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
 
 ### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
 ```bash
-tar -xzf danusha_pearl_miner-0.2.2-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.3-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```

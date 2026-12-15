@@ -14,7 +14,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.2`: Linux RMControl `NV0000_ATTACH_IDS` / `NV_ESC_REGISTER_FD` fix for drivers `535–620+`, restored HiveOS custom miner scripts, `GLIBC 2.34` build for Ubuntu 22.04 / HiveOS compatibility, expanded `libnvidia-ml.so.1` discovery + `--coff` driver clamping + idle P8 check fix, AMD/Intel `hwmon` + `--reset-gpus`, plus async double-buffered V4 FP8 & GPU-UUID `--eff-tune` cache).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.3`: V3 worker reconnect generation fix + `req_id` correlation, blocking V4 thermal/idle `pause` ACK, unbounded V4 hit-tile verification + counters, strict `-d` validation & deduplication across CUDA/HIP/XMX, 1% time-based V4 dev fee, honest `NO_DATA` bench/diag output, atomic `--eff-tune` cache, fail-closed `--update` rollback, and 11 stability/watchdog fixes; retains `v0.2.2` Linux RMControl `535–620+`, `GLIBC 2.34` compatibility, and HiveOS integration).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.2/danusha_pearl_miner-0.2.2-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.2-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.3-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
