@@ -459,12 +459,17 @@
         v4Curve: null
       },
       {
-        id: "rtx3080", name: "RTX 3080", arch: "Ampere · 10 GB GDDR6X · ⚠️ аренда v0.2.0",
-        rentalPartial: true, mclkLock: 0, coff: 0,
-        biosNoteRu: "⚠️ Частичный замер (аренда Vast.ai, v0.2.0, хост ~200 W PL и без прав на разгон): проверены только сток --power-save 0 (95.40 TH/s @ 198.81 W, SM=1399, A/R=4/0) и --power-save 2 (95.53 TH/s @ 198.94 W, SM=1405, A/R=2/0). Полноценный прогон всех частот и даунвольта не проводился.",
-        biosNoteEn: "⚠️ Partial benchmark (Vast.ai rental, v0.2.0, host ~200 W PL cap & no OC permissions): tested only stock --power-save 0 (95.40 TH/s @ 198.81 W, SM=1399, A/R=4/0) and --power-save 2 (95.53 TH/s @ 198.94 W, SM=1405, A/R=2/0). Not a full V/F sweep.",
-        stock: { sm: 1399, mem: 9251, ths: 95.40, w: 198.8, temp: 60.0 },
-        curve: [],
+        id: "rtx3080", name: "RTX 3080", arch: "Ampere · 10 GB GDDR6X · 370 W · v0.2.0",
+        mclkLock: 810, coff: 0, powerSave: 2,
+        biosNoteRu: "Полный V/F-замер v0.2.0 на разблокированной VM (Vast.ai, persistence mode ON): сток 127.33 TH/s @ 366.61 W (0.347 TH/W); на 1500 MHz (--mclk 810 --power-save 2) достигает 101.82 TH/s @ 172.00 W (0.592 TH/W, +70.6% к эффективности при -53% к потреблению). Для Linux с disabled PM рекомендуется nvidia-smi -pm 1.",
+        biosNoteEn: "Full v0.2.0 V/F sweep on unlocked Vast.ai VM (persistence mode ON): stock 127.33 TH/s @ 366.61 W (0.347 TH/W); at 1500 MHz (--mclk 810 --power-save 2) reaches 101.82 TH/s @ 172.00 W (0.592 TH/W, +70.6% efficiency at -53% power). Enable nvidia-smi -pm 1 on Linux when locking clocks.",
+        stock: { sm: 1870, mem: 9251, ths: 127.33, w: 366.6, temp: 65.2 },
+        curve: [
+          { sm: 1050, ths: 71.52, w: 131.5, temp: 49.0 },
+          { sm: 1275, ths: 86.64, w: 147.6, temp: 50.0 },
+          { sm: 1500, ths: 101.82, w: 172.0, temp: 52.0 },
+          { sm: 1725, ths: 116.98, w: 240.0, temp: 57.8 }
+        ],
         v4Stock: null,
         v4Curve: null
       },
