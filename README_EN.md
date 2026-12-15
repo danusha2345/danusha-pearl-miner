@@ -14,7 +14,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.1.0-test.36`: pipelined `1024×1024×1024` V4 + R615+/R620+ `CUDA 13.4/13.5` SM120 Tier-1 fix and respawn queue safety).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.0`: SM86/SM90 V3 efficiency optimizations + `--xbar-ratio` + `--power-save 0..3` + 4-stage online `--eff-tune` auto-tuner, V4 0-ms GPU prep & Mega-Grid `x8`, and seamless V3↔V4 switching with `--algo auto`).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
@@ -45,7 +45,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
 | **RTX 4070 Ti SUPER** | Ada | `163.3` | `200 W` · `0.818` | SIMT | — |
 | **AMD RX 9070 XT** *(ROCm)* | RDNA4 | **`149.5 – 151.8`** | `~290 W` · `~0.52` | B200 `window32` | — |
-| **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.728`)* | `1.35` *(SIMT)* | — |
+| **RTX 3090** | Ampere | `149.2` | `270 W` · `0.554` *(eco `0.770`)* | `1.35` *(SIMT)* | — |
 | **RTX 4070 Ti** *(180 W PL)* | Ada | `143.9` | `180 W` · `0.800` | SIMT | — |
 | **RTX 3080 Ti** | Ampere | **`141.5`** | `349 W` · `0.406` | SIMT | — |
 | **RTX 5070** | Blackwell | **`135.7`** *(OC `147.2`)* | `209 W` · `0.650` *(eco **`1.324`**)* | `67.0` | `198 W` · `0.338` |
@@ -76,14 +76,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.1.0-test.36/danusha_pearl_miner-0.1.0-test.36-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.1.0-test.36/danusha_pearl_miner-0.1.0-test.36-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.0/danusha_pearl_miner-0.2.0-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
 ```bash
-tar -xzf danusha_pearl_miner-0.1.0-test.36-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.0-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```

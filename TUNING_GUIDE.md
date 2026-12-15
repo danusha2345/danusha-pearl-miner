@@ -161,6 +161,11 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 
 ### Продвинутый тюнинг по платформам
 
+- **Экстремальная эффективность v0.2.0 (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
+  На Ampere/Ada/Blackwell управление шиной XBAR (`--xbar-ratio 0.6` снижает `MSVDD` на RTX 3090 с `937 мВ` до `750 мВ`), режимами ядра `--power-save 0..3` и 4-этапным онлайн-автотюнером `--eff-tune 3.0` доступно и на Windows, и на Linux (`--nvrm-probe` для диагностики). Пример для RTX 3090 (`124.7 TH/s @ 162 W`, `0.770 TH/W`):
+  ```bat
+  danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u WALLET -w 3090 --cclk 1500 --coff 200 --mclk 405 --xbar-ratio 0.6 --power-save 2
+  ```
 - **Windows — точный андервольт без Afterburner (`--vf-lock-mv`):**
   ```bat
   danusha_pearl_miner.exe -o ssl://prl.kryptex.network:8048 -u WALLET -w win1 --cclk 1650 --vf-lock-mv 750 --mclk 810
@@ -189,7 +194,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 Запустите `--preset eco --fan-eco` (на RTX 5060 Ti потребление падает до `~39 Вт` при `1.614 TH/W`, на RTX 5080 — до `~102 Вт` при `1.464 TH/W`) и проверьте точку безубыточности в [калькуляторе](https://danusha2345.github.io/danusha-pearl-miner/) со своим тарифом.
 
 **3. Что будет с картами RTX 30xx и RTX 40xx после форка Pearl V4 (FP8)?**
-- **RTX 40xx (Ada)** имеет аппаратный FP8 Tensor Core — в `danusha Pearl Miner` ядро Ada оптимизировано (RTX 4090 `170.5 TMAC/s`, RTX 4080S `95.6 TMAC/s`, RTX 4070 TiS `73.5 TMAC/s`).
+- **RTX 40xx (Ada)** на **Pearl V4** в соответствии с референсной верификацией `Device::B200` работает через бит-точный SIMT (`~0.4–1.1 TMAC/s`); для максимальной доходности на Ada оптимален Pearl V3.
 - **RTX 30xx (Ampere)** не имеет аппаратного FP8 (работает через SIMT) — для них V3 остаётся оптимальным алгоритмом.
 - При `--algo auto` майнер сам переключается, когда пул активирует V4.
 

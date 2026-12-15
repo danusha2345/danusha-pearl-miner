@@ -158,6 +158,11 @@ All core tuning flags accept **comma-separated per-GPU values** mapped in order 
 
 ### Platform-Specific Advanced Tuning
 
+- **v0.2.0 Peak Efficiency Controls (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
+  On Ampere/Ada/Blackwell (Windows & Linux), RMControl XBAR scaling (`--xbar-ratio 0.6` drops RTX 3090 `MSVDD` from `937 mV` to `750 mV`), kernel `--power-save 0..3`, and the 4-stage online `--eff-tune 3.0` auto-tuner maximize `TH/W` (verify support with `--nvrm-probe`). RTX 3090 example (`124.7 TH/s @ 162 W`, `0.770 TH/W` gross):
+  ```bat
+  danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u WALLET -w 3090 --cclk 1500 --coff 200 --mclk 405 --xbar-ratio 0.6 --power-save 2
+  ```
 - **Windows NVAPI VF curve lock (`--vf-lock-mv`):** `--cclk 1650 --vf-lock-mv 750 --mclk 810`
 - **Linux system power saver (`--deep-eco` / `--pcie-gen 2`):** lowers PCIe link gen and disables unused HDA/USB controllers (requires root).
 - **AMD Radeon RX (Linux ROCm 7+, RDNA3/RDNA4):** `--backend hip --amd-vo -60 --amd-sclk 2400 --amd-soc-floor`
@@ -168,6 +173,6 @@ All core tuning flags accept **comma-separated per-GPU values** mapped in order 
 ## FAQ
 
 1. **Will my GPU stay stuck undervolted after exit?** No — clean exit restores stock clocks/PL/fans/VF curve automatically, and `--reset-gpus` resets everything on demand.
-2. **What happens to RTX 30/40 GPUs on Pearl V4 (FP8)?** RTX 40-series (Ada) has native FP8 Tensor Cores and runs fast (`RTX 4090 170.5 TMAC/s`); RTX 30-series (Ampere) lacks native FP8 (SIMT fallback). With `--algo auto`, the miner switches automatically when your pool activates V4.
+2. **What happens to RTX 30/40 GPUs on Pearl V4 (FP8)?** Under reference `Device::B200` consensus, both Ada (`RTX 40xx`, `~0.4–1.1 TMAC/s`) and Ampere (`RTX 30xx`, `~1.35 TMAC/s`) run bit-exact SIMT on V4; Pearl V3 remains optimal on those cards. With `--algo auto`, the miner switches automatically when your pool activates V4.
 3. **How do I prevent pool disconnects?** Pass multiple `-o` pools with `--pool-auto-ping` for automatic lowest-latency selection and seamless failover.
 4. **Web dashboard?** Add `--api-port 4067` and open `http://127.0.0.1:4067`.
