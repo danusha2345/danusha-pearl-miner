@@ -79,7 +79,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. In HiveOS go to **Flight Sheets** → choose **PRL** and your wallet.
 2. Select **Miner: Custom** → **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** paste the `...-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror).
+   - **Installation URL:** paste the `danusha_pearl_miner-0.2.4-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** e.g. `ssl://prl.kryptex.network:8048`
    - **Extra config arguments** *(recommended)*:
@@ -98,7 +98,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 
 | Flag | Purpose | Pearl **V3** Tip | Pearl **V4 (FP8)** Tip |
 | :--- | :--- | :--- | :--- |
-| `--cclk` | Lock core clock (MHz) | Cuts voltage & watts (e.g. `1800–2400`) | Cuts watts; tune by `TMAC/W` |
+| `--cclk` | Lock core clock (MHz) | Cuts voltage & watts (e.g. `1800–2400`) | Cuts watts; tune by `TH/W` |
 | `--coff` | Core clock offset (MHz) | Primary undervolt lever (`+180..+360`) | Same (`+150..+300`) |
 | `--mclk` | Lock memory clock (MHz) | **`405`** or **`810`** saves `20–40 W`! | **Keep stock!** (never `< 3000`) |
 | `--moff` | Memory offset (MHz) | `-2000` (when not locking `--mclk`) | `0` (stock) |
@@ -158,7 +158,12 @@ All core tuning flags accept **comma-separated per-GPU values** mapped in order 
 
 ### Platform-Specific Advanced Tuning
 
-- **v0.2.0 Peak Efficiency Controls (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
+- **Verified `v0.2.4` Power-Limit Sweet Spots:**
+  - **RTX 5090 (`sm_120`):** V3 at `475 W PL` → **`425.74 TH/s @ 475 W (0.896 TH/W, 97.6% TC)`**, `500 W PL` → **`440.8–443+ TH/s`**; V4 (FP8) at `500 W PL` → **`406.20 TH/s @ 487.1 W (0.834 TH/W)`**, `400 W PL` → `319.06 TH/s @ 382.9 W (0.833 TH/W)`.
+  - **RTX 4090 (`sm_89`):** V3 at `450 W PL` → **`353.20 TH/s @ 440.2 W (0.802 TH/W)`**; V4 (FP8, `v=6`) → **`317.13 TH/s @ 392.2 W (0.809 TH/W)`** (**+32.3%** vs `v0.2.3`).
+  - **RTX 5080 (`sm_120`, `250 W PL`):** V3 → **`215.39 TH/s @ 250.0 W (0.862 TH/W, 97.4% TC)`**; V4 (FP8, `v=8`) → **`195.64 TH/s @ 238.5 W (0.820 TH/W)`** (**+50.3%** vs `v0.2.3`).
+  - **RTX 3090 (`sm_86`):** simple V3 sweet spot with `--pl 260` → **`121.4 TH/s @ 259.5 W (0.468 TH/W, +15.3% TH/W)`** vs stock (`~140.6 TH/s`).
+- **Peak Efficiency Controls (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
   On Ampere/Ada/Blackwell (Windows & Linux), RMControl XBAR scaling (`--xbar-ratio 0.6` drops RTX 3090 `MSVDD` from `937 mV` to `750 mV`), kernel `--power-save 0..3`, and the 4-stage online `--eff-tune 3.0` auto-tuner maximize `TH/W` (verify support with `--nvrm-probe`). RTX 3090 example (`124.7 TH/s @ 162 W`, `0.770 TH/W` gross):
   ```bat
   danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u WALLET -w 3090 --cclk 1500 --coff 200 --mclk 405 --xbar-ratio 0.6 --power-save 2
@@ -173,6 +178,6 @@ All core tuning flags accept **comma-separated per-GPU values** mapped in order 
 ## FAQ
 
 1. **Will my GPU stay stuck undervolted after exit?** No — clean exit restores stock clocks/PL/fans/VF curve automatically, and `--reset-gpus` resets everything on demand.
-2. **What happens to RTX 30/40 GPUs on Pearl V4 (FP8)?** Under reference `Device::B200` consensus, both Ada (`RTX 40xx`, `~0.4–1.1 TMAC/s`) and Ampere (`RTX 30xx`, `~1.35 TMAC/s`) run bit-exact SIMT on V4; Pearl V3 remains optimal on those cards. With `--algo auto`, the miner switches automatically when your pool activates V4.
+2. **How do RTX 30/40/50 GPUs perform on Pearl V4 (FP8)?** In **`v0.2.4`**, **RTX 40xx (`sm_89`)** runs native FP8 Tensor Core `v=6` (`128×128 4w 3-stage`), pushing **RTX 4090** to **`317.13 TH/s @ 392.2 W (0.809 TH/W)`** (**+32.3%** vs `v0.2.3`). **RTX 50xx (`sm_120`)** runs TMA `v=8` (`elect.sync` + L2 super-tile swizzle), hitting **`406.20 TH/s @ 487.1 W`** on RTX 5090 and **`195.64 TH/s @ 238.5 W`** on RTX 5080 (250 W PL). **RTX 30xx (`sm_86`)** lacks hardware FP8 (runs SIMT), so Pearl V3 remains optimal on Ampere (RTX 3090 PL 260 W sweet spot: `121.4 TH/s @ 259.5 W`, `0.468 TH/W`). With `--algo auto`, the miner switches automatically when your pool activates V4.
 3. **How do I prevent pool disconnects?** Pass multiple `-o` pools with `--pool-auto-ping` for automatic lowest-latency selection and seamless failover.
 4. **Web dashboard?** Add `--api-port 4067` and open `http://127.0.0.1:4067`.

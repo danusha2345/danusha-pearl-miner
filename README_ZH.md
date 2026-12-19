@@ -14,7 +14,8 @@
 
 ## 核心特性
 
-- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（`v0.2.3`：修复 V3 断线重连后任务代次与 `req_id` 对应、V4 温控/空闲阻塞式 `pause` 确认、移除 V4 校验上限与丢包计数、严格校验与去重 `-d` 设备列表 across CUDA/HIP/XMX、按时间切片的 1% V4 抽水、基准与诊断诚实输出 `NO_DATA`、原子化 `--eff-tune` 缓存与 `--update` 失败回滚等 18 项稳定性修复；延续 `v0.2.2` Linux 驱动 `535–620+` RMControl、`GLIBC 2.34` 与 HiveOS 支持）。
+- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（**`v0.2.4`**：**Pearl V4 (FP8)** 性能与能效大突破 — `V4_SELFTEST rc=0`、`0` spills，`sm_120` TMA `v=8` 采用 warp-uniform `elect.sync`（消除 64 条 `PLOP3`）+ L2 super-tile swizzle `swz_w=8`，`sm_89` 解锁 `v=6`（`128×128 4w 3-stage`），RTX 4090 **+32.3%** (`317.13 TH/s`)、RTX 5080 **+50.3%** (`195.64 TH/s @ 250 W PL`)、RTX 5090 **`406.20 TH/s`**；**Pearl V3** 全面升级 — 新 SM120 SASS 冠军内核 `st6_11_rb336_ldgnc`（`100% Rb.reuse 336/336` + `LDG.E.CONSTANT`）、`4×SM` 持久化网格 + 异步双槽并发管线 `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + `0.15 ms` 无 bank 冲突 8-lane LDSM 调度器 `DANUSHA_PLAN_MODE=1`，`sm_80..sm_120` 全系列 `0` spills）。
+- **通用兼容性（`v0.2.4`）** — 静态链接 CUDA 运行时（`-cudart static`）、通用 fatbin（`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`）、Linux `GLIBC <= 2.34`（开箱支持 Ubuntu 22.04+ 与 HiveOS）。
 - 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 5000/6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端及通用 PTX 灾备。
 - 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4 与 RDNA3 的 V3 及比特精确 `Device::B200` `window32_opt` V4 加速（`0` 寄存器溢出）+ 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
@@ -24,7 +25,18 @@
 - 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
 - 开发者抽水：**1%**。
 
-## 实测算力表（单卡默认频率 / Stock）
+## `v0.2.4` 实测亮点（单卡）
+
+*以下为 **`v0.2.4`** 真机实测数据（`V4_SELFTEST rc=0`，`sm_80..sm_120` 全系列 `0` register spills）。*
+
+| GPU | 架构 | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | 对比 `v0.2.3` / 竞品 |
+| :--- | :---: | :---: | :---: | :--- |
+| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: 比 OneZeroMiner 1.8.7 (`309.3`) 快 **`+14..+15%`**，净算力持平/领先 SRBMiner 3.9.8 (`1%` vs `3%` 抽水)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
+| **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
+| **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, PL 260 W) | `1.35 TMAC/s` *(SIMT)* | V3 PL 260 W 甜点：**`+15.3% TH/W`** *(配合 `--xbar-ratio 0.6` 可达 `0.770 TH/W`)* |
+
+## 全型号实测算力表（单卡默认频率 / Stock）
 
 *以下均为 **默认频率与默认功耗上限（stock）下的单卡实测数据**。单位：**V3** — `TH/s`（`TH/J = TH/s ÷ W`），**V4 (FP8)** — `TMAC/s`（`TMAC/J = TMAC/s ÷ W`）。*
 
@@ -33,13 +45,13 @@
 | GPU | 架构 | V3 (`TH/s`) | V3 (`W` / `TH/J`) | V4 (`TMAC/s`) | V4 (`W` / `TMAC/J`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **RTX PRO 6000 Blackwell Max-Q** | Blackwell | `349.3` | `286 W` · **`1.221`** | **`224.1`** | `300 W` · **`0.747`** |
-| **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
+| **RTX 5090** | Blackwell | **`440.8–443+`** *(475 W: `425.7`)* | `475 W` · **`0.896`** *(eco **`1.351`**)* | **`406.2 TH/s`** *(v0.2.4)* | `487 W` · **`0.834 TH/W`** |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
 | **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(自检)* | — |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**, VM `1.149`)* | `2.23` *(SIMT)* | `301 W` · `7.37 GMAC/W` *(eco `9.75`)* |
+| **RTX 4090** | Ada | **`353.2`** *(488 W: `356.6`)* | `440 W` · **`0.802`** *(eco **`1.435`**, VM `1.149`)* | **`317.1 TH/s`** *(v0.2.4)* | `392 W` · **`0.809 TH/W`** |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
-| **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
+| **RTX 5080** | Blackwell | **`233.6`** *(250 W PL: `215.4`)* | `250 W` · **`0.862`** *(eco **`1.464`**)* | **`195.6 TH/s`** *(v0.2.4)* | `239 W` · **`0.820 TH/W`** |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
@@ -68,7 +80,7 @@
 
 从 [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) 下载最新版本（[GitLab 镜像](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)）。
 
-### Windows x64
+### Windows x64 (`danusha_pearl_miner-0.2.4-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -76,14 +88,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS（一键 Custom Miner）
 在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz
 ```
-*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz`）*
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz`）*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
 
-### Linux x64（Ubuntu / Debian / HiveOS / WSL2）
+### Linux x64（Ubuntu 22.04+ / Debian / HiveOS / WSL2，`GLIBC <= 2.34`）
 ```bash
-tar -xzf danusha_pearl_miner-0.2.3-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.4-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```

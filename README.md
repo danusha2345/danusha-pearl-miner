@@ -14,7 +14,8 @@
 
 ## Основные возможности
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (`v0.2.3`: фикс поколений заданий V3 после переподключения и корреляция по `req_id`, блокирующий `pause` ACK при термопаузе/yield в V4, снятие лимита верификации hit-тайлов V4 + счётчики, строгая валидация и дедупликация `-d` в CUDA/HIP/XMX, 1% dev-fee V4 по времени, честный `NO_DATA` в бенчмарке и `--gpu-test`, атомарный кэш `--eff-tune`, fail-closed откат `--update` и ещё 11 исправлений стабильности; сохранены фиксы `v0.2.2` для Linux RMControl `535–620+`, `GLIBC 2.34` и HiveOS).
+- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (**`v0.2.4`**: прорыв в **Pearl V4 (FP8)** — `V4_SELFTEST rc=0`, `0` spills, TMA `v=8` с warp-uniform `elect.sync` (-64 `PLOP3` в peel-loop) + L2 super-tile swizzle `swz_w=8`, разблокирован `v=6` `128×128 4w 3-stage` на `sm_89` (**+32.3%** на RTX 4090, **+50.3%** на RTX 5080, **`406.20 TH/s`** на RTX 5090); прорыв в **Pearl V3** — новый SM120 SASS-чемпион `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), `4×SM` persistent grid + асинхронный 2-слотовый пайплайн `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + быстрый `0.15 мс` 8-lane LDSM planner `DANUSHA_PLAN_MODE=1` без spills на `sm_80..sm_120`).
+- **Универсальная совместимость (`v0.2.4`)** — статический CUDA runtime (`-cudart static`), универсальные fatbin (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS из коробки).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) — автоматический выбор оптимального CUDA-бэкенда и резервный универсальный PTX при сбоях драйвера.
 - **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4 (бит-точный `Device::B200` `window32_opt`, `0` register spills) + встроенный sysfs-тюнинг (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) с бит-точным V4 + sysfs (`--pl`, `--cclk`).
@@ -24,7 +25,18 @@
 - 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
 
-## Реальные замеры (на 1 GPU, штатные частоты / stock)
+## Проверенные бенчмарки `v0.2.4` (на 1 GPU)
+
+*Новые замеры на реальном железе в **`v0.2.4`** (`V4_SELFTEST rc=0`, `0` register spills на `sm_80..sm_120`).*
+
+| GPU | Архитектура | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Прирост vs `v0.2.3` / сравнение |
+| :--- | :---: | :---: | :---: | :--- |
+| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: **`+14..+15%`** vs OneZeroMiner 1.8.7 (`309.3`), паритет/быстрее SRBMiner 3.9.8 net (`1%` vs `3%` fee)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
+| **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
+| **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, PL 260 W) | `1.35 TMAC/s` *(SIMT)* | V3 sweet spot PL 260 W: **`+15.3% TH/W`** *(до `0.770 TH/W` с `--xbar-ratio 0.6`)* |
+
+## Сводная таблица замеров по всем GPU (на 1 GPU, штатные частоты / stock)
 
 *Все значения в таблице ниже сняты на **штатных частотах (stock) и штатном Power Limit** в пересчёте на **1 видеокарту**. Единицы: **V3** — `TH/s` (`TH/J = TH/s ÷ W`), **V4 (FP8)** — `TMAC/s` (`TMAC/J = TMAC/s ÷ W`).*
 
@@ -33,13 +45,13 @@
 | GPU | Архитектура | V3 (`TH/s`) | V3 (`W` / `TH/J`) | V4 (`TMAC/s`) | V4 (`W` / `TMAC/J`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **RTX PRO 6000 Blackwell Max-Q** | Blackwell | `349.3` | `286 W` · **`1.221`** | **`224.1`** | `300 W` · **`0.747`** |
-| **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
+| **RTX 5090** | Blackwell | **`440.8–443+`** *(475 W: `425.7`)* | `475 W` · **`0.896`** *(eco **`1.351`**)* | **`406.2 TH/s`** *(v0.2.4)* | `487 W` · **`0.834 TH/W`** |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
 | **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(тест)* | — |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**, VM `1.149`)* | `2.23` *(SIMT)* | `301 W` · `7.37 GMAC/W` *(eco `9.75`)* |
+| **RTX 4090** | Ada | **`353.2`** *(488 W: `356.6`)* | `440 W` · **`0.802`** *(eco **`1.435`**, VM `1.149`)* | **`317.1 TH/s`** *(v0.2.4)* | `392 W` · **`0.809 TH/W`** |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
-| **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
+| **RTX 5080** | Blackwell | **`233.6`** *(250 W PL: `215.4`)* | `250 W` · **`0.862`** *(eco **`1.464`**)* | **`195.6 TH/s`** *(v0.2.4)* | `239 W` · **`0.820 TH/W`** |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
@@ -68,7 +80,7 @@
 
 Скачайте архив из [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (также доступно зеркало на [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
 
-### Windows x64
+### Windows x64 (`danusha_pearl_miner-0.2.4-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```
@@ -76,14 +88,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 ### HiveOS (1-click Custom Miner)
 В Flight Sheet выберите **Custom** → **Setup Miner Config** и вставьте **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz
 ```
-*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz`)*
+*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(опционально)*: `--preset eco --fan-eco`
 
-### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
+### Linux x64 (Ubuntu 22.04+ / Debian / HiveOS / WSL2, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.3-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.4-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```

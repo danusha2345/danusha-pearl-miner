@@ -14,7 +14,8 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (`v0.2.3`: V3 worker reconnect generation fix + `req_id` correlation, blocking V4 thermal/idle `pause` ACK, unbounded V4 hit-tile verification + counters, strict `-d` validation & deduplication across CUDA/HIP/XMX, 1% time-based V4 dev fee, honest `NO_DATA` bench/diag output, atomic `--eff-tune` cache, fail-closed `--update` rollback, and 11 stability/watchdog fixes; retains `v0.2.2` Linux RMControl `535–620+`, `GLIBC 2.34` compatibility, and HiveOS integration).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (**`v0.2.4`**: major **Pearl V4 (FP8)** breakthrough — `V4_SELFTEST rc=0`, `0` spills, `sm_120` TMA `v=8` with warp-uniform `elect.sync` (64 `PLOP3` peel-loop ops eliminated) + L2 super-tile swizzle `swz_w=8`, `sm_89` `v=6` (`128×128 4w 3-stage`) unlocked (**+32.3%** on RTX 4090, **+50.3%** on RTX 5080, **`406.20 TH/s`** on RTX 5090); **Pearl V3** breakthrough — new SM120 SASS champion cubin `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), `4×SM` persistent grid + async 2-slot concurrent pipeline `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + fast `0.15 ms` 8-lane LDSM bank-conflict-free greedy planner `DANUSHA_PLAN_MODE=1` with `0` spills across `sm_80..sm_120`).
+- **Universal Compatibility (`v0.2.4`)** — static CUDA runtime (`-cudart static`), universal fatbins (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+ and HiveOS ready).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
@@ -24,7 +25,18 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 - 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
 
-## Real-World Benchmarks (per 1 GPU, stock clocks)
+## Verified `v0.2.4` Benchmarks (per 1 GPU)
+
+*Hardware-verified **`v0.2.4`** results (`V4_SELFTEST rc=0`, `0` register spills across `sm_80..sm_120`).*
+
+| GPU | Arch | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Gain vs `v0.2.3` / Comparison |
+| :--- | :---: | :---: | :---: | :--- |
+| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: **`+14..+15%`** vs OneZeroMiner 1.8.7 (`309.3`), tied/ahead of SRBMiner 3.9.8 net (`1%` vs `3%` fee)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
+| **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
+| **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, 260 W PL) | `1.35 TMAC/s` *(SIMT)* | V3 260 W PL sweet spot: **`+15.3% TH/W`** *(up to `0.770 TH/W` with `--xbar-ratio 0.6`)* |
+
+## All-GPU Real-World Benchmarks (per 1 GPU, stock clocks)
 
 *All figures below are measured at **default stock clocks & power limit**, reported **per single GPU**. Units: **V3** — `TH/s` (`TH/J = TH/s ÷ W`), **V4 (FP8)** — `TMAC/s` (`TMAC/J = TMAC/s ÷ W`).*
 
@@ -33,13 +45,13 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 | GPU | Architecture | V3 (`TH/s`) | V3 (`W` / `TH/J`) | V4 (`TMAC/s`) | V4 (`W` / `TMAC/J`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **RTX PRO 6000 Blackwell Max-Q** | Blackwell | `349.3` | `286 W` · **`1.221`** | **`224.1`** | `300 W` · **`0.747`** |
-| **RTX 5090** | Blackwell | **`442.2`** *(OC `453.7`)* | `455 W` · `0.973` *(eco **`1.351`**)* | **`203.5`** | `495 W` · `0.411` |
+| **RTX 5090** | Blackwell | **`440.8–443+`** *(475 W: `425.7`)* | `475 W` · **`0.896`** *(eco **`1.351`**)* | **`406.2 TH/s`** *(v0.2.4)* | `487 W` · **`0.834 TH/W`** |
 | **H100 SXM** | Hopper | **`430.3`** | `555 W` · `0.776` | **`454.3`** | `350 W` · **`1.297`** |
 | **RTX PRO 5000 Blackwell** *(615+)* | Blackwell | **`263.6`** | `289 W` · `0.911` | **`2.16`** *(selftest)* | — |
-| **RTX 4090** | Ada | **`352.2`** *(OC `368.0`)* | `400 W` · `0.880` *(eco **`1.435`**, VM `1.149`)* | `2.23` *(SIMT)* | `301 W` · `7.37 GMAC/W` *(eco `9.75`)* |
+| **RTX 4090** | Ada | **`353.2`** *(488 W: `356.6`)* | `440 W` · **`0.802`** *(eco **`1.435`**, VM `1.149`)* | **`317.1 TH/s`** *(v0.2.4)* | `392 W` · **`0.809 TH/W`** |
 | **L40S 48GB** | Ada DC | `315.1` | `341 W` · `0.924` | SIMT | — |
 | **RTX 6000 Ada 48GB** | Ada | `300.8` | `287 W` · **`1.047`** | SIMT | — |
-| **RTX 5080** | Blackwell | **`233.6`** *(OC `251.6`)* | `298 W` · `0.785` *(eco **`1.464`**)* | `111.9` | `~260 W` · `~0.430` |
+| **RTX 5080** | Blackwell | **`233.6`** *(250 W PL: `215.4`)* | `250 W` · **`0.862`** *(eco **`1.464`**)* | **`195.6 TH/s`** *(v0.2.4)* | `239 W` · **`0.820 TH/W`** |
 | **A100 PCIe 40GB** | Ampere | `198.2` | `249 W` · `0.795` | SIMT | — |
 | **RTX 5070 Ti** | Blackwell | **`195.7`** *(OC `215.3`)* | `261 W` · `0.750` *(eco **`1.218`**)* | `89.2` | `218 W` · `0.409` |
 | **RTX 4080 SUPER** | Ada | `193.1` | `242 W` · `0.799` | SIMT | — |
@@ -68,7 +80,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 Download the latest archive from [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (mirror on [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
 
-### Windows x64
+### Windows x64 (`danusha_pearl_miner-0.2.4-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -76,14 +88,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.3/danusha_pearl_miner-0.2.3-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
-### Linux x64 (Ubuntu / Debian / HiveOS / WSL2)
+### Linux x64 (Ubuntu 22.04+ / Debian / HiveOS / WSL2, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.3-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.4-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```

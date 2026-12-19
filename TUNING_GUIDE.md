@@ -79,7 +79,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. В панели HiveOS откройте **Flight Sheets** → выберите монету **PRL** (или создайте Custom coin) и кошелёк.
 2. В поле **Miner** выберите **Custom** → нажмите **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** скопируйте прямую ссылку на `...-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
+   - **Installation URL:** скопируйте прямую ссылку на `danusha_pearl_miner-0.2.4-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)). Сборка универсальная: статический CUDA runtime (`-cudart static`), fatbin `sm_80..sm_120` + PTX `compute_80`, `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Hash algorithm:** `pearl` (или оставьте по умолчанию)
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** адрес пула, например `ssl://prl.kryptex.network:8048`
@@ -99,7 +99,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 
 | Флаг | Описание | Совет для **Pearl V3** | Совет для **Pearl V4 (FP8)** |
 | :--- | :--- | :--- | :--- |
-| `--cclk` | Фиксация частоты ядра (MHz) | Снижает напряжение и ватты (напр. `1800–2400`) | Снижает ватты; подбирайте по `TMAC/W` |
+| `--cclk` | Фиксация частоты ядра (MHz) | Снижает напряжение и ватты (напр. `1800–2400`) | Снижает ватты; подбирайте по `TH/W` |
 | `--coff` | Смещение ядра вверх (MHz) | Главный инструмент андервольта (`+180..+360`) | То же (`+150..+300`) |
 | `--mclk` | Фиксация частоты памяти (MHz) | **`405`** или **`810`** — экономит `20–40 Вт`! | **Оставьте в стоке!** (не ниже `3000`) |
 | `--moff` | Смещение памяти (MHz) | `-2000` (если `--mclk` не фиксируется) | `0` (сток) |
@@ -161,7 +161,12 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 
 ### Продвинутый тюнинг по платформам
 
-- **Экстремальная эффективность v0.2.0 (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
+- **Проверенные точки эффективности `v0.2.4` (PL / Power-Limit):**
+  - **RTX 5090 (`sm_120`):** на V3 при `475 W PL` — **`425.74 TH/s @ 475 W (0.896 TH/W, 97.6% TC)`**, при `500 W PL` — **`440.8–443+ TH/s`**; на V4 (FP8) при `500 W PL` — **`406.20 TH/s @ 487.1 W (0.834 TH/W)`**, при `400 W PL` — `319.06 TH/s @ 382.9 W (0.833 TH/W)`.
+  - **RTX 4090 (`sm_89`):** на V3 при `450 W PL` — **`353.20 TH/s @ 440.2 W (0.802 TH/W)`**; на V4 (FP8, `v=6`) — **`317.13 TH/s @ 392.2 W (0.809 TH/W)`** (**+32.3%** vs `v0.2.3`).
+  - **RTX 5080 (`sm_120`, `250 W PL`):** на V3 — **`215.39 TH/s @ 250.0 W (0.862 TH/W, 97.4% TC)`**; на V4 (FP8, `v=8`) — **`195.64 TH/s @ 238.5 W (0.820 TH/W)`** (**+50.3%** vs `v0.2.3`).
+  - **RTX 3090 (`sm_86`):** простой sweet spot на V3 без XBAR — **`--pl 260`**: **`121.4 TH/s @ 259.5 W (0.468 TH/W, +15.3% TH/W)`** vs сток (`~140.6 TH/s`).
+- **Экстремальная эффективность (`--xbar-ratio`, `--power-save`, `--eff-tune`):**
   На Ampere/Ada/Blackwell управление шиной XBAR (`--xbar-ratio 0.6` снижает `MSVDD` на RTX 3090 с `937 мВ` до `750 мВ`), режимами ядра `--power-save 0..3` и 4-этапным онлайн-автотюнером `--eff-tune 3.0` доступно и на Windows, и на Linux (`--nvrm-probe` для диагностики). Пример для RTX 3090 (`124.7 TH/s @ 162 W`, `0.770 TH/W`):
   ```bat
   danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u WALLET -w 3090 --cclk 1500 --coff 200 --mclk 405 --xbar-ratio 0.6 --power-save 2
@@ -193,10 +198,11 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 **2. Вылетаю в дорогой «3-й диапазон» по электричеству — что делать?**
 Запустите `--preset eco --fan-eco` (на RTX 5060 Ti потребление падает до `~39 Вт` при `1.614 TH/W`, на RTX 5080 — до `~102 Вт` при `1.464 TH/W`) и проверьте точку безубыточности в [калькуляторе](https://danusha2345.github.io/danusha-pearl-miner/) со своим тарифом.
 
-**3. Что будет с картами RTX 30xx и RTX 40xx после форка Pearl V4 (FP8)?**
-- **RTX 40xx (Ada)** на **Pearl V4** в соответствии с референсной верификацией `Device::B200` работает через бит-точный SIMT (`~0.4–1.1 TMAC/s`); для максимальной доходности на Ada оптимален Pearl V3.
-- **RTX 30xx (Ampere)** не имеет аппаратного FP8 (работает через SIMT) — для них V3 остаётся оптимальным алгоритмом.
-- При `--algo auto` майнер сам переключается, когда пул активирует V4.
+**3. Что будет с картами RTX 30xx и RTX 40xx на Pearl V4 (FP8)?**
+- **RTX 40xx (Ada, `sm_89`)** в **`v0.2.4`** получили полноценное ускорение FP8 Tensor Core (`v=6` `128×128 4w 3-stage`): **RTX 4090** выдаёт **`317.13 TH/s @ 392.2 W (0.809 TH/W)`** (**+32.3%** к `v0.2.3`).
+- **RTX 50xx (Blackwell, `sm_120`)** используют TMA-ядра `v=8` с `elect.sync` + L2 super-tile swizzle: **RTX 5090** — **`406.20 TH/s @ 487.1 W (0.834 TH/W)`**, **RTX 5080 (250 W PL)** — **`195.64 TH/s @ 238.5 W (0.820 TH/W)`** (**+50.3%** к `v0.2.3`).
+- **RTX 30xx (Ampere, `sm_86`)** не имеют аппаратного FP8 (работают через SIMT) — для них оптимальным алгоритмом остаётся Pearl V3 (sweet spot на RTX 3090: `--pl 260` → `121.4 TH/s @ 259.5 W`, `0.468 TH/W`).
+- При `--algo auto` майнер сам переключается между V3 и V4 в зависимости от пула.
 
 **4. Пул отваливается или высокий пинг — как подстраховаться?**
 Укажите несколько пулов подряд и добавьте `--pool-auto-ping` — майнер сам измерит TCP-задержку до каждого пула, выберет ближайший и при обрыве автоматически переключится на резервный.
