@@ -79,7 +79,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. В панели HiveOS откройте **Flight Sheets** → выберите монету **PRL** (или создайте Custom coin) и кошелёк.
 2. В поле **Miner** выберите **Custom** → нажмите **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** скопируйте прямую ссылку на `danusha_pearl_miner-0.2.4-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)). Сборка универсальная: статический CUDA runtime (`-cudart static`), fatbin `sm_80..sm_120` + PTX `compute_80`, `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
+   - **Installation URL:** скопируйте прямую ссылку на `danusha_pearl_miner-0.2.5-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)). Сборка универсальная: статический CUDA runtime (`-cudart static`), fatbin `sm_80..sm_120` + PTX `compute_80`, `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Hash algorithm:** `pearl` (или оставьте по умолчанию)
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** адрес пула, например `ssl://prl.kryptex.network:8048`

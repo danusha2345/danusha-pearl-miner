@@ -79,7 +79,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. In HiveOS go to **Flight Sheets** → choose **PRL** and your wallet.
 2. Select **Miner: Custom** → **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** paste the `danusha_pearl_miner-0.2.4-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
+   - **Installation URL:** paste the `danusha_pearl_miner-0.2.5-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** e.g. `ssl://prl.kryptex.network:8048`
    - **Extra config arguments** *(recommended)*:

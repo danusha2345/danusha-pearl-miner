@@ -80,7 +80,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 Download the latest archive from [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (mirror on [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
 
-### Windows x64 (`danusha_pearl_miner-0.2.4-win-x64.zip`)
+### Windows x64 (`danusha_pearl_miner-0.2.5-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -88,14 +88,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.4/danusha_pearl_miner-0.2.4-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu 22.04+ / Debian / HiveOS / WSL2, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.4-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.5-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
