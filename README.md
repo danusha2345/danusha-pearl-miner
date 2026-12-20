@@ -8,6 +8,8 @@
 
 # danusha Pearl Miner
 
+> **v0.2.6** · В консоли V3 скорость каждой карты теперь рассчитывается по объёму работы, завершённой за прошедшее время (`rate=wall`). Пока данных мало, отображается оценка по задержке (`rate=latency`). Поле `batches` показывает число пакетов в окне, `latency_ths` — прежнюю оценку по задержке. Изменился только счётчик. Скорость майнинга, автонастройка и watchdog остались прежними. Таблицы ниже сохраняют версии исходных замеров.
+
 Высокопроизводительный GPU-майнер для **Pearl (PRL)** с поддержкой **Pearl V3** и **Pearl V4 (FP8 / PIP-3)** для **Windows x64** и **Linux x64** (NVIDIA CUDA + AMD ROCm/HIP + Intel Arc XMX `[experimental]`).
 
 > ⚠️ **Нужны тестеры!** Релиз активно развивается — будем рады вашим отчётам в [Issues](https://github.com/danusha2345/danusha-pearl-miner/issues) с моделью GPU, ОС/драйвером, хэшрейтом и потреблением.
@@ -80,7 +82,7 @@
 
 Скачайте архив из [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (также доступно зеркало на [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
 
-### Windows x64 (`danusha_pearl_miner-0.2.5-win-x64.zip`)
+### Windows x64 (`danusha_pearl_miner-0.2.6-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```
@@ -88,14 +90,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕ�
 ### HiveOS (1-click Custom Miner)
 В Flight Sheet выберите **Custom** → **Setup Miner Config** и вставьте **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz
 ```
-*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz`)*
+*(Зеркало GitLab: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(опционально)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu 22.04+ / Debian / HiveOS / WSL2, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.5-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.6-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u ВАШ_КОШЕЛЕК -w rig1
 ```

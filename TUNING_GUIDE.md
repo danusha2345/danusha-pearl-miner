@@ -4,6 +4,8 @@
 
 # 📘 Руководство по настройке `danusha Pearl Miner` (Авто и Ручной тюнинг)
 
+> **v0.2.6** · В консоли V3 скорость каждой карты теперь рассчитывается по объёму работы, завершённой за прошедшее время (`rate=wall`). Пока данных мало, отображается оценка по задержке (`rate=latency`). Поле `batches` показывает число пакетов в окне, `latency_ths` — прежнюю оценку по задержке. Изменился только счётчик. Скорость майнинга, автонастройка и watchdog остались прежними.
+
 Это руководство поможет за **1 минуту** настроить видеокарты под вашу розетку (тихий домашний ПК, экономичный режим против «3-го диапазона» тарифов или максимальный хэшрейт) — без сторонних программ вроде MSI Afterburner.
 
 > 💡 **Интерактивный калькулятор розетки:** подобрать оптимальную точку `TH/s ↔ Вт ↔ TH/W` под ваш тариф электричества → **[danusha2345.github.io/danusha-pearl-miner](https://danusha2345.github.io/danusha-pearl-miner/)**
@@ -79,7 +81,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. В панели HiveOS откройте **Flight Sheets** → выберите монету **PRL** (или создайте Custom coin) и кошелёк.
 2. В поле **Miner** выберите **Custom** → нажмите **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** скопируйте прямую ссылку на `danusha_pearl_miner-0.2.5-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)). Сборка универсальная: статический CUDA runtime (`-cudart static`), fatbin `sm_80..sm_120` + PTX `compute_80`, `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
+   - **Installation URL:** скопируйте прямую ссылку на `danusha_pearl_miner-0.2.6-hiveos.tar.gz` из последнего релиза на [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (или зеркало [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)). Сборка универсальная: статический CUDA runtime (`-cudart static`), fatbin `sm_80..sm_120` + PTX `compute_80`, `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Hash algorithm:** `pearl` (или оставьте по умолчанию)
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** адрес пула, например `ssl://prl.kryptex.network:8048`

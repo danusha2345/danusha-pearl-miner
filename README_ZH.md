@@ -8,6 +8,8 @@
 
 # danusha Pearl Miner
 
+> **v0.2.6** · V3 控制台现在按每张显卡在统计时间内实际完成的工作量计算速度（`rate=wall`）。样本不足时，仍按延迟估算（`rate=latency`）。`batches` 表示时间窗口内的批次数，`latency_ths` 显示原来的延迟估算值。本次仅修正显示，挖矿速度、自动调优和看门狗均未改变。下方表格保留了原始测试版本。
+
 高性能 **Pearl (PRL)** GPU 挖矿软件，支持 **Pearl V3** 与 **Pearl V4 (FP8 / PIP-3)**，适用于 **Windows x64** 与 **Linux x64**（NVIDIA CUDA + AMD ROCm/HIP + Intel Arc XMX `[experimental]`）。
 
 > ⚠️ **招募测试者！** 欢迎在 [Issues](https://github.com/danusha2345/danusha-pearl-miner/issues) 中反馈您的显卡型号、系统/驱动版本、算力与功耗数据。
@@ -80,7 +82,7 @@
 
 从 [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) 下载最新版本（[GitLab 镜像](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)）。
 
-### Windows x64 (`danusha_pearl_miner-0.2.5-win-x64.zip`)
+### Windows x64 (`danusha_pearl_miner-0.2.6-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -88,14 +90,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS（一键 Custom Miner）
 在 Flight Sheet 中选择 **Custom** → **Setup Miner Config**，填入 **Installation URL**：
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz
 ```
-*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.5/danusha_pearl_miner-0.2.5-hiveos.tar.gz`）*
+*（GitLab 镜像：`https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz`）*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config**（可选）：`--preset eco --fan-eco`
 
 ### Linux x64（Ubuntu 22.04+ / Debian / HiveOS / WSL2，`GLIBC <= 2.34`）
 ```bash
-tar -xzf danusha_pearl_miner-0.2.5-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.6-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```

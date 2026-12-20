@@ -4,6 +4,8 @@
 
 # 📘 `danusha Pearl Miner` Tuning Guide (Automatic & Manual Setup)
 
+> **v0.2.6** · The V3 console now shows completed work per second for each GPU (`rate=wall`). It uses a latency estimate (`rate=latency`) until enough samples arrive. The `batches` field counts batches in the window, and `latency_ths` shows the previous latency estimate. Only the display changed. Mining speed, autotuning and the watchdog are unchanged.
+
 Configure your GPUs in **1 minute** for silent home mining, maximum power efficiency (`TH/W`), or peak hashrate — natively inside the miner, without third-party tools like MSI Afterburner.
 
 > 💡 **Interactive Power & Profit Calculator:** find the best `TH/s ↔ W ↔ TH/W` operating point for your electricity rate → **[danusha2345.github.io/danusha-pearl-miner](https://danusha2345.github.io/danusha-pearl-miner/)**
@@ -79,7 +81,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. In HiveOS go to **Flight Sheets** → choose **PRL** and your wallet.
 2. Select **Miner: Custom** → **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** paste the `danusha_pearl_miner-0.2.5-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
+   - **Installation URL:** paste the `danusha_pearl_miner-0.2.6-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** e.g. `ssl://prl.kryptex.network:8048`
    - **Extra config arguments** *(recommended)*:

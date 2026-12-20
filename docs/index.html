@@ -36,6 +36,10 @@
         <p id="txtSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">
           Архивные замеры разных версий. Данные V4 в TMAC/s нельзя напрямую сравнивать с TH/s в новых таблицах. Ведите мышкой по графику — точка плавно скользит по кривой с пересчётом всех параметров.
         </p>
+        <p class="text-xs mt-1"><span id="txtDisplayFix">В v0.2.6 исправлен только счётчик скорости V3 в консоли. Скорость майнинга не изменилась.</span>
+          <a class="underline" href="https://github.com/danusha2345/danusha-pearl-miner/releases">GitHub Releases</a>
+          · <a class="underline" href="https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases">GitLab Releases</a>
+        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
@@ -623,6 +627,7 @@
       ru: {
         title: "danusha Pearl Miner — Мощность vs Прибыльность и Эффективность",
         subtitle: "Архивные замеры разных версий. Данные V4 в TMAC/s нельзя напрямую сравнивать с TH/s в новых таблицах. Ведите мышкой по графику — точка плавно скользит по кривой с пересчётом всех параметров.",
+        displayFix: "В v0.2.6 исправлен только счётчик скорости V3 в консоли. Скорость майнинга не изменилась.",
         tariff: "Тариф", zone1: "1-зона", zone2: "День/Ночь", prlPrice: "Курс PRL ($)",
         revV3: "Доход V3 ($/TH/s/сут)", revV4: "Доход V4 ($/TMAC/s/сут)", psu: "КПД БП (%)",
         scaleZoom: "Зум", scaleZero: "От 0", effLine: "Линия",
@@ -654,6 +659,7 @@
       en: {
         title: "danusha Pearl Miner — Power vs Profitability & Efficiency",
         subtitle: "Historical measurements from different builds. V4 data in TMAC/s cannot be compared directly with the new TH/s tables. Move your mouse along the curve to inspect exact clocks, power, profit, and ready-to-copy flags.",
+        displayFix: "v0.2.6 corrects only the V3 console readout. Mining speed is unchanged.",
         tariff: "Power rate", zone1: "Flat", zone2: "Day/Night", prlPrice: "PRL Price ($)",
         revV3: "V3 Rev ($/TH/s/day)", revV4: "V4 Rev ($/TMAC/s/day)", psu: "PSU Eff (%)",
         scaleZoom: "Zoom", scaleZero: "From 0", effLine: "Curve",
@@ -1375,6 +1381,7 @@
       const t = T();
       $("txtTitle").textContent = t.title;
       $("txtSubtitle").textContent = t.subtitle;
+      $("txtDisplayFix").textContent = t.displayFix;
       $("lblTariff").textContent = t.tariff;
       $("btnZone1").textContent = t.zone1;
       $("btnZone2").textContent = t.zone2;
