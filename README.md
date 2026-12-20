@@ -14,8 +14,8 @@
 
 ## Основные возможности
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (**`v0.2.4`**: прорыв в **Pearl V4 (FP8)** — `V4_SELFTEST rc=0`, `0` spills, TMA `v=8` с warp-uniform `elect.sync` (-64 `PLOP3` в peel-loop) + L2 super-tile swizzle `swz_w=8`, разблокирован `v=6` `128×128 4w 3-stage` на `sm_89` (**+32.3%** на RTX 4090, **+50.3%** на RTX 5080, **`406.20 TH/s`** на RTX 5090); прорыв в **Pearl V3** — новый SM120 SASS-чемпион `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), `4×SM` persistent grid + асинхронный 2-слотовый пайплайн `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + быстрый `0.15 мс` 8-lane LDSM planner `DANUSHA_PLAN_MODE=1` без spills на `sm_80..sm_120`).
-- **Универсальная совместимость (`v0.2.4`)** — статический CUDA runtime (`-cudart static`), универсальные fatbin (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS из коробки).
+- **Pearl V3 + V4 (FP8 / PIP-3)** с автоматическим определением версии алгоритма пулом (**`v0.2.5`**: на Blackwell `sm_120` дефолтная persistent-сетка поднята с `4×SM` до **`8×SM`** (`672` на RTX 5080 -> **`216.09 TH/s @ 249.99 W`**, `1360` на RTX 5090 -> **`453.0–453.66 TH/s @ 552 W`** / `439.65 TH/s @ 500 W`, в пределах **`−0.55%..−0.67%` net** от SRBMiner 3.9.9); прорыв в **Pearl V4 (FP8)** из `v0.2.4` — `V4_SELFTEST rc=0`, `0` spills, TMA `v=8` с `elect.sync` + L2 swizzle `swz_w=8`, `v=6` на `sm_89` (**+32.3%** на RTX 4090, **+50.3%** на RTX 5080, **`406.20 TH/s`** на RTX 5090); в **Pearl V3** — SM120 SASS-чемпион `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), 2-слотовый пайплайн `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + `0.15 мс` 8-lane LDSM planner `DANUSHA_PLAN_MODE=1` без spills на `sm_80..sm_120`).
+- **Универсальная совместимость (`v0.2.5`)** — статический CUDA runtime (`-cudart static`), универсальные fatbin (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS из коробки).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) — автоматический выбор оптимального CUDA-бэкенда и резервный универсальный PTX при сбоях драйвера.
 - **AMD Radeon RX (Linux ROCm 7+)** — поддержка RDNA4 (RX 9070 XT / 9060 XT) и RDNA3 (RX 7900 XTX / XT / 7800 XT) для V3 и V4 (бит-точный `Device::B200` `window32_opt`, `0` register spills) + встроенный sysfs-тюнинг (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — нативные XMX DPAS-ядра для Alchemist (A770/A750) и Battlemage (B580/B570) с бит-точным V4 + sysfs (`--pl`, `--cclk`).
@@ -25,13 +25,13 @@
 - 📘 **[Подробное руководство по настройке (Авто и Ручной тюнинг)](TUNING_GUIDE.md)** — пресеты, безопасный `--find-undervolt`, профили `--profile`, смешанные мульти-GPU риги, HiveOS и FAQ.
 - Комиссия разработчика: **1%**.
 
-## Проверенные бенчмарки `v0.2.4` (на 1 GPU)
+## Проверенные бенчмарки `v0.2.5` (на 1 GPU)
 
-*Новые замеры на реальном железе в **`v0.2.4`** (`V4_SELFTEST rc=0`, `0` register spills на `sm_80..sm_120`).*
+*Новые замеры на реальном железе в **`v0.2.5`** (`V4_SELFTEST rc=0`, `0` register spills на `sm_80..sm_120`, `8×SM` default grid на Blackwell).*
 
-| GPU | Архитектура | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Прирост vs `v0.2.3` / сравнение |
+| GPU | Архитектура | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Прирост / сравнение |
 | :--- | :---: | :---: | :---: | :--- |
-| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 5090** | `sm_120` | **`453.0–453.66 TH/s @ 552.1 W`** *(600 W PL, live `A/R=6/0`)*<br>**`439.65 TH/s @ 500 W`** (`0.879 TH/W`)<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: в пределах **`−0.55%` net** от SRBMiner 3.9.9 (`1%` vs `3%` fee)<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `v0.2.3` |
 | **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: **`+14..+15%`** vs OneZeroMiner 1.8.7 (`309.3`), паритет/быстрее SRBMiner 3.9.8 net (`1%` vs `3%` fee)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
 | **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
 | **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, PL 260 W) | `1.35 TMAC/s` *(SIMT)* | V3 sweet spot PL 260 W: **`+15.3% TH/W`** *(до `0.770 TH/W` с `--xbar-ratio 0.6`)* |

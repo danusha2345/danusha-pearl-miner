@@ -14,8 +14,8 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 ## Highlights
 
-- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (**`v0.2.4`**: major **Pearl V4 (FP8)** breakthrough — `V4_SELFTEST rc=0`, `0` spills, `sm_120` TMA `v=8` with warp-uniform `elect.sync` (64 `PLOP3` peel-loop ops eliminated) + L2 super-tile swizzle `swz_w=8`, `sm_89` `v=6` (`128×128 4w 3-stage`) unlocked (**+32.3%** on RTX 4090, **+50.3%** on RTX 5080, **`406.20 TH/s`** on RTX 5090); **Pearl V3** breakthrough — new SM120 SASS champion cubin `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), `4×SM` persistent grid + async 2-slot concurrent pipeline `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + fast `0.15 ms` 8-lane LDSM bank-conflict-free greedy planner `DANUSHA_PLAN_MODE=1` with `0` spills across `sm_80..sm_120`).
-- **Universal Compatibility (`v0.2.4`)** — static CUDA runtime (`-cudart static`), universal fatbins (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+ and HiveOS ready).
+- **Pearl V3 + V4 (FP8 / PIP-3)** with automatic pool protocol detection (**`v0.2.5`**: Blackwell `sm_120` default persistent grid bumped from `4×SM` to **`8×SM`** (`672` on RTX 5080 -> **`216.09 TH/s @ 249.99 W`**, `1360` on RTX 5090 -> **`453.0–453.66 TH/s @ 552 W`** / `439.65 TH/s @ 500 W`, within **`−0.55%..−0.67%` net** of SRBMiner 3.9.9); **Pearl V4 (FP8)** breakthrough from `v0.2.4` — `V4_SELFTEST rc=0`, `0` spills, `sm_120` TMA `v=8` with `elect.sync` + L2 swizzle `swz_w=8`, `sm_89` `v=6` unlocked (**+32.3%** on RTX 4090, **+50.3%** on RTX 5080, **`406.20 TH/s`** on RTX 5090); **Pearl V3** — SM120 SASS champion `st6_11_rb336_ldgnc` (`100% Rb.reuse 336/336`, `LDG.E.CONSTANT`), 2-slot concurrent pipeline `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + `0.15 ms` 8-lane LDSM greedy planner `DANUSHA_PLAN_MODE=1` with `0` spills across `sm_80..sm_120`).
+- **Universal Compatibility (`v0.2.5`)** — static CUDA runtime (`-cudart static`), universal fatbins (`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`), Linux `GLIBC <= 2.34` (Ubuntu 22.04+ and HiveOS ready).
 - **NVIDIA Blackwell / Hopper / Ada / Ampere** (RTX 50xx, PRO 5000/6000, H100, L40S, RTX 40xx, RTX 30xx) with automatic CUDA backend selection and automatic universal PTX fallback.
 - **AMD Radeon RX (Linux ROCm 7+)** — RDNA4 (RX 9070 XT / 9060 XT) and RDNA3 (RX 7900 XTX / XT / 7800 XT) support for V3 and bit-exact `Device::B200` `window32_opt` V4 (`0` register spills) + native sysfs tuning (`--amd-vo`, `--amd-sclk`, `--amd-soc-floor`).
 - **Intel Arc XMX (Linux oneAPI `[experimental]`)** — native XMX DPAS kernels for Alchemist (A770/A750) and Battlemage (B580/B570) with bit-exact V4 + sysfs (`--pl`, `--cclk`).
@@ -25,13 +25,13 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 - 📘 **[Complete Tuning Guide (Automatic & Manual Setup)](TUNING_GUIDE_EN.md)** — presets, safe 24/7 `--find-undervolt`, JSON profiles, mixed multi-GPU rigs, HiveOS, and FAQ.
 - Dev fee: **1%**.
 
-## Verified `v0.2.4` Benchmarks (per 1 GPU)
+## Verified `v0.2.5` Benchmarks (per 1 GPU)
 
-*Hardware-verified **`v0.2.4`** results (`V4_SELFTEST rc=0`, `0` register spills across `sm_80..sm_120`).*
+*Hardware-verified **`v0.2.5`** results (`V4_SELFTEST rc=0`, `0` register spills across `sm_80..sm_120`, `8×SM` default grid on Blackwell).*
 
-| GPU | Arch | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Gain vs `v0.2.3` / Comparison |
+| GPU | Arch | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | Gain / Comparison |
 | :--- | :---: | :---: | :---: | :--- |
-| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 5090** | `sm_120` | **`453.0–453.66 TH/s @ 552.1 W`** *(600 W PL, live `A/R=6/0`)*<br>**`439.65 TH/s @ 500 W`** (`0.879 TH/W`)<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: within **`−0.55%` net** of SRBMiner 3.9.9 (`1%` vs `3%` fee)<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `v0.2.3` |
 | **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: **`+14..+15%`** vs OneZeroMiner 1.8.7 (`309.3`), tied/ahead of SRBMiner 3.9.8 net (`1%` vs `3%` fee)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
 | **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
 | **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, 260 W PL) | `1.35 TMAC/s` *(SIMT)* | V3 260 W PL sweet spot: **`+15.3% TH/W`** *(up to `0.770 TH/W` with `--xbar-ratio 0.6`)* |

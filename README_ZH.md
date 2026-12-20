@@ -14,8 +14,8 @@
 
 ## 核心特性
 
-- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（**`v0.2.4`**：**Pearl V4 (FP8)** 性能与能效大突破 — `V4_SELFTEST rc=0`、`0` spills，`sm_120` TMA `v=8` 采用 warp-uniform `elect.sync`（消除 64 条 `PLOP3`）+ L2 super-tile swizzle `swz_w=8`，`sm_89` 解锁 `v=6`（`128×128 4w 3-stage`），RTX 4090 **+32.3%** (`317.13 TH/s`)、RTX 5080 **+50.3%** (`195.64 TH/s @ 250 W PL`)、RTX 5090 **`406.20 TH/s`**；**Pearl V3** 全面升级 — 新 SM120 SASS 冠军内核 `st6_11_rb336_ldgnc`（`100% Rb.reuse 336/336` + `LDG.E.CONSTANT`）、`4×SM` 持久化网格 + 异步双槽并发管线 `DANUSHA_CONCURRENT_SLOTS=1` + `inflight=3` + `0.15 ms` 无 bank 冲突 8-lane LDSM 调度器 `DANUSHA_PLAN_MODE=1`，`sm_80..sm_120` 全系列 `0` spills）。
-- **通用兼容性（`v0.2.4`）** — 静态链接 CUDA 运行时（`-cudart static`）、通用 fatbin（`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`）、Linux `GLIBC <= 2.34`（开箱支持 Ubuntu 22.04+ 与 HiveOS）。
+- 支持 **Pearl V3 + V4 (FP8 / PIP-3)**，自动识别矿池协议版本（**`v0.2.5`**：Blackwell `sm_120` 默认持久化网格从 `4×SM` 升级至 **`8×SM`**，RTX 5080 达 **`216.09 TH/s @ 249.99 W`**、RTX 5090 达 **`453.0–453.66 TH/s @ 552 W`** / `439.65 TH/s @ 500 W`，净算力与 SRBMiner 3.9.9 差距仅 **`−0.55%..−0.67%`**；延续 `v0.2.4` **Pearl V4 (FP8)** 突破 — `V4_SELFTEST rc=0`、`0` spills，`sm_120` TMA `v=8` `elect.sync` + L2 swizzle `swz_w=8`，`sm_89` 解锁 `v=6`，RTX 4090 **+32.3%** (`317.13 TH/s`)、RTX 5080 **+50.3%** (`195.64 TH/s @ 250 W PL`)、RTX 5090 **`406.20 TH/s`**；**Pearl V3** SM120 SASS 冠军 `st6_11_rb336_ldgnc` + 异步双槽管线 `DANUSHA_CONCURRENT_SLOTS=1` + `0.15 ms` 8-lane LDSM 调度器 `DANUSHA_PLAN_MODE=1`）。
+- **通用兼容性（`v0.2.5`）** — 静态链接 CUDA 运行时（`-cudart static`）、通用 fatbin（`sm_80, sm_86, sm_89, sm_90, sm_120` + PTX `compute_80`）、Linux `GLIBC <= 2.34`（开箱支持 Ubuntu 22.04+ 与 HiveOS）。
 - 支持 **NVIDIA Blackwell / Hopper / Ada / Ampere**（RTX 50xx、PRO 5000/6000、H100、L40S、RTX 40xx、RTX 30xx），根据驱动版本自动选择最佳 CUDA 后端及通用 PTX 灾备。
 - 支持 **AMD Radeon RX（Linux ROCm 7+）** — RDNA4 与 RDNA3 的 V3 及比特精确 `Device::B200` `window32_opt` V4 加速（`0` 寄存器溢出）+ 原生 sysfs 降压（`--amd-vo`、`--amd-sclk`、`--amd-soc-floor`）。
 - 支持 **Intel Arc XMX（Linux oneAPI `[experimental]`）** — Alchemist 与 Battlemage 原生 XMX DPAS 内核（V3 & 比特精确 V4）+ sysfs（`--pl`、`--cclk`）。
@@ -25,13 +25,13 @@
 - 📘 **[完整调优指南（自动预设与手动降压 / English）](TUNING_GUIDE_EN.md)** — 预设、安全 24/7 `--find-undervolt`、JSON 配置文件、混合多卡矿机与 HiveOS 教程。
 - 开发者抽水：**1%**。
 
-## `v0.2.4` 实测亮点（单卡）
+## `v0.2.5` 实测亮点（单卡）
 
-*以下为 **`v0.2.4`** 真机实测数据（`V4_SELFTEST rc=0`，`sm_80..sm_120` 全系列 `0` register spills）。*
+*以下为 **`v0.2.5`** 真机实测数据（`V4_SELFTEST rc=0`，`sm_80..sm_120` 全系列 `0` register spills，Blackwell 默认 `8×SM` 网格）。*
 
-| GPU | 架构 | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | 对比 `v0.2.3` / 竞品 |
+| GPU | 架构 | Pearl V3 (`pearlhash`) | Pearl V4 (FP8) | 对比 / 竞品 |
 | :--- | :---: | :---: | :---: | :--- |
-| **RTX 5090** | `sm_120` | **`440.8–443+ TH/s`** *(500 W PL)*<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: **`+16..+19 TH/s`** vs `424.4`<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `391.67` |
+| **RTX 5090** | `sm_120` | **`453.0–453.66 TH/s @ 552.1 W`** *(600 W PL)*<br>**`439.65 TH/s @ 500 W`** (`0.879 TH/W`)<br>`425.74 TH/s @ 475 W` (**`0.896 TH/W`**, `97.6%` TC) | **`406.20 TH/s @ 487.1 W`** (**`0.834 TH/W`**, 500 W PL `v=8`)<br>`319.06 TH/s @ 382.9 W` (`0.833 TH/W`, 400 W PL; autotune `365.47`) | V3: 净算力仅落后 SRBMiner 3.9.9 **`−0.55%`** (`1%` vs `3%` 抽水)<br>V4: **`+14.53 TH/s`** (`+4.3% TH/W`) vs `v0.2.3` |
 | **RTX 4090** | `sm_89` | **`353.20 TH/s @ 440.2 W`** (**`0.802 TH/W`**, 450 W PL)<br>`356.6 TH/s` *(488 W)* | **`317.13 TH/s @ 392.2 W`** (**`0.809 TH/W`**, 450 W, `v=6`) | V3: 比 OneZeroMiner 1.8.7 (`309.3`) 快 **`+14..+15%`**，净算力持平/领先 SRBMiner 3.9.8 (`1%` vs `3%` 抽水)<br>V4: **`+77.35 TH/s (+32.3%)`**, **`+9.5% TH/W`** vs `239.78` |
 | **RTX 5080** | `sm_120` | **`215.39 TH/s @ 250.0 W`** (**`0.862 TH/W`**, 250 W PL, `97.4%` TC) | **`195.64 TH/s @ 238.5 W`** (**`0.820 TH/W`**, 250 W PL `v=8`)<br>`192.98 TH/s @ 233.7 W` (**`0.826 TH/W`**, `v=11`) | V4: **`+65.47 TH/s (+50.3%)`**, **`+21.1% TH/W`** vs `130.17` |
 | **RTX 3090** | `sm_86` | `~140.6 TH/s` *(stock)*<br>**`121.4 TH/s @ 259.5 W`** (**`0.468 TH/W`**, PL 260 W) | `1.35 TMAC/s` *(SIMT)* | V3 PL 260 W 甜点：**`+15.3% TH/W`** *(配合 `--xbar-ratio 0.6` 可达 `0.770 TH/W`)* |
