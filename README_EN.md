@@ -8,7 +8,7 @@
 
 # danusha Pearl Miner
 
-> **v0.2.6** · The V3 console now shows completed work per second for each GPU (`rate=wall`). It uses a latency estimate (`rate=latency`) until enough samples arrive. The `batches` field counts batches in the window, and `latency_ths` shows the previous latency estimate. Only the display changed. Mining speed, autotuning and the watchdog are unchanged. The tables below retain their original benchmark versions.
+> **v0.2.7** · Updated **Pearl V3** SM120 kernels (`srb_v3_ps4` / `srb_v3_srbpace`, R610/R620+ safe `nomerc` cubins, default `1×SM` grid for `ldsm8`) and **Pearl V4**. In live H2H on **RTX 5090** (`575 W`, Suprnova, `1%` fee vs `2%` SRBMiner 3.9.9): `ps4` — **`450.68 TH/s @ 542.63 W`** (**`822.2` net GH/W, `+4.5%`**, **`-32.4 W`**), `srbpace` (eco `PS2`) — **`444.89 TH/s @ 514.72 W`** (**`855.7` net GH/W, `+8.8%`**, **`-60.3 W`**). On **Pearl V4** (`verify_plain_proof` PASS, `0%` CPU prep): RTX 5090 (`480 W`) — **`144.44 TMAC/s`** avg (`149.6–157.2` steady, **`+19.3%`** vs `v0.2.6`), RTX 5080 (`302 W`) — **`84.48 TMAC/s`** (**`+15.1%`**), RTX 4090 (`382 W`) — **`2.825 TMAC/s`** (`+2.4%`), RTX 3090 eco — **`843.8 GMAC/s`** (`+1.75%`). Historical tables below retain their original benchmark versions.
 
 High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pearl V4 (FP8 / PIP-3)** on **Windows x64** and **Linux x64** (NVIDIA CUDA + AMD ROCm/HIP + Intel Arc XMX `[experimental]`).
 
@@ -82,7 +82,7 @@ High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pea
 
 Download the latest archive from [Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (mirror on [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)).
 
-### Windows x64 (`danusha_pearl_miner-0.2.6-win-x64.zip`)
+### Windows x64 (`danusha_pearl_miner-0.2.7-win-x64.zip`)
 ```bat
 danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
@@ -90,14 +90,14 @@ danusha_pearl_miner.exe -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w r
 ### HiveOS (1-Click Custom Miner)
 In your Flight Sheet select **Custom** → **Setup Miner Config** and paste the **Installation URL**:
 ```text
-https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz
+https://github.com/danusha2345/danusha-pearl-miner/releases/download/v0.2.7/danusha_pearl_miner-0.2.7-hiveos.tar.gz
 ```
-*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.6/danusha_pearl_miner-0.2.6-hiveos.tar.gz`)*
+*(GitLab mirror: `https://gitlab.com/api/v4/projects/pipecpriam%2Fdanusha-pearl-miner/packages/generic/danusha-pearl-miner/0.2.7/danusha_pearl_miner-0.2.7-hiveos.tar.gz`)*
 - **Miner name**: `danusha_pearl_miner` · **Wallet & worker template**: `%WAL%.%WORKER_NAME%` · **Extra config** *(optional)*: `--preset eco --fan-eco`
 
 ### Linux x64 (Ubuntu 22.04+ / Debian / HiveOS / WSL2, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_pearl_miner-0.2.6-linux-x64.tar.gz
+tar -xzf danusha_pearl_miner-0.2.7-linux-x64.tar.gz
 cd danusha-pearl-miner-linux-x64
 ./danusha-pearl-miner -o ssl://stratum-ru.suprnova.cc:3374 -u YOUR_WALLET -w rig1
 ```
