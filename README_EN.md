@@ -10,6 +10,21 @@
 
 > **v0.2.7** · Updated **Pearl V3** SM120 kernels (`srb_v3_ps4` / `srb_v3_srbpace`, R610/R620+ safe `nomerc` cubins, default `1×SM` grid for `ldsm8`) and **Pearl V4**. In live H2H on **RTX 5090** (`575 W`, Suprnova, `1%` fee vs `2%` SRBMiner 3.9.9): `ps4` — **`450.68 TH/s @ 542.63 W`** (**`822.2` net GH/W, `+4.5%`**, **`-32.4 W`**), `srbpace` (eco `PS2`) — **`444.89 TH/s @ 514.72 W`** (**`855.7` net GH/W, `+8.8%`**, **`-60.3 W`**). On **Pearl V4** (`verify_plain_proof` PASS, `0%` CPU prep): RTX 5090 (`480 W`) — **`144.44 TMAC/s`** avg (`149.6–157.2` steady, **`+19.3%`** vs `v0.2.6`), RTX 5080 (`302 W`) — **`84.48 TMAC/s`** (**`+15.1%`**), RTX 4090 (`382 W`) — **`2.825 TMAC/s`** (`+2.4%`), RTX 3090 eco — **`843.8 GMAC/s`** (`+1.75%`). Historical tables below retain their original benchmark versions.
 
+## Multi-Point Efficiency Sweeps `v0.2.7` (Root KVM-VM / Bare-Metal, Dec 23, 2026)
+
+Full clock/power/undervolt notes are recorded in the **[Interactive Calculator](https://danusha2345.github.io/danusha-pearl-miner/)**.
+
+| GPU (Driver) | Algo | Stock | Best Efficiency Point | Gain |
+| :--- | :---: | :--- | :--- | :---: |
+| **RTX 5090** *(VM, `580.196.07`, `600 W`)* | **V3** | `461.74 TH/s @ 571.10 W` (`0.809 TH/W`) | `1800/810 +300 PS2`: **`298.58 TH/s @ 215.22 W`** (**`1.387 TH/W`**) | **`+71.6%`** |
+| **RTX 5090** *(VM, `580.196.07`)* | **V4** (FP8) | `59.44 TMAC/s @ 481.11 W` (`123.5 GMAC/W`) | `1800`: **`36.49 TMAC/s @ 201.64 W`** (**`181.0 GMAC/W`**) | **`+46.5%`** |
+| **RTX 4090** *(VM, `535.183.01`, `450 W`)* | **V3** | `347.56 TH/s @ 448.50 W` (`0.775 TH/W`) | `2100/810 PS3`: **`273.09 TH/s @ 225.35 W`** (**`1.212 TH/W`**) | **`+56.4%`** |
+| **RTX 4090** *(VM, `535.183.01`)* | **V4** | `2.289 TMAC/s @ 236.50 W` (`9.68 GMAC/W`) | `2100`: **`1.776 TMAC/s @ 135.78 W`** (**`13.08 GMAC/W`**) | **`+35.1%`** |
+| **RTX 3090** *(bare-metal, `621.47`, `350 W`)* | **V3** | `137.67 TH/s @ 328.02 W` (`0.420 TH/W`) | `1500/405 +200 xbar0.6 PS2`: **`124.43 TH/s @ 168.11 W`** (**`0.740 TH/W`**) | **`+76.4%`** |
+| **RTX 3090** *(bare-metal, `621.47`)* | **V4** (SIMT) | `1.066 TMAC/s @ 295.90 W` (`3.60 GMAC/W`) | `1500 +200 PS2`: **`0.831 TMAC/s @ 158.85 W`** (**`5.23 GMAC/W`**) | **`+45.2%`** |
+
+*(RTX 5090 `2600/810 +350 PS2`: `429.44 TH/s @ 388.58 W` = `1.105 TH/W`, `A/R=1/0`; RTX 3090 `1800/405 +150 xbar0.6 PS2` beats stock at `141.86 TH/s @ 248.95 W`.)*
+
 High-performance GPU miner for **Pearl (PRL)** supporting **Pearl V3** and **Pearl V4 (FP8 / PIP-3)** on **Windows x64** and **Linux x64** (NVIDIA CUDA + AMD ROCm/HIP + Intel Arc XMX `[experimental]`).
 
 > ⚠️ **Testers wanted!** Please report your GPU model, OS/driver, hashrate, and power draw in [Issues](https://github.com/danusha2345/danusha-pearl-miner/issues).
