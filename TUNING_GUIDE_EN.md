@@ -4,7 +4,7 @@
 
 # 📘 `danusha Pearl Miner` Tuning Guide (Automatic & Manual Setup)
 
-> **v0.2.7** · Updated **Pearl V3** SM120 kernels (`srb_v3_ps4` / `srb_v3_srbpace`, **`+4.5%..+8.8%`** net `GH/W` vs SRBMiner 3.9.9 on RTX 5090, `-32..-60 W`) and **Pearl V4** (`+19.3%` on RTX 5090, `+15.1%` on RTX 5080).
+> On a desktop RTX 5090, use `--preset perf-watt` to lock the core at 1800 MHz for V3 and V4. The preset leaves memory and power limits unchanged.
 
 Configure your GPUs in **1 minute** for silent home mining, maximum power efficiency (`TH/W`), or peak hashrate — natively inside the miner, without third-party tools like MSI Afterburner.
 
@@ -81,7 +81,7 @@ danusha_pearl_miner.exe --profile rig.json -o ssl://prl.kryptex.network:8048 -u 
 1. In HiveOS go to **Flight Sheets** → choose **PRL** and your wallet.
 2. Select **Miner: Custom** → **Setup Miner Config**:
    - **Miner name:** `danusha_pearl_miner`
-   - **Installation URL:** paste the `danusha_pearl_miner-0.2.7-hiveos.tar.gz` URL from [GitHub Releases](https://github.com/danusha2345/danusha-pearl-miner/releases) (or the [GitLab Releases](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases) mirror). Builds use static CUDA runtime (`-cudart static`), universal fatbins (`sm_80..sm_120` + PTX `compute_80`), and `GLIBC <= 2.34` (Ubuntu 22.04+, HiveOS).
+   - **Installation URL** — copy the direct link to `*-hiveos.tar.gz` from [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) or [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases).
    - **Wallet and worker template:** `%WAL%.%WORKER_NAME%`
    - **Pool URL:** e.g. `ssl://prl.kryptex.network:8048`
    - **Extra config arguments** *(recommended)*:
