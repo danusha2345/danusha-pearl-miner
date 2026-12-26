@@ -1,12 +1,14 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.10
+# danusha Pearl Miner 0.2.11
 
 [Русский](README.md) · [English](README_EN.md) · **中文**
 
 Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linux x64 和 HiveOS。开发者费率为 1%。
 
 **下载** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+
+**0.2.11 更新** · 为 RTX 3090 和 4090 新增两种可选 V4 配置，改进 V3 任务切换后的恢复和降压验证。
 
 ## 快速开始
 
@@ -28,14 +30,14 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 - `--preset perf-watt` 将桌面版 RTX 5090 的核心频率设为 1800 MHz，显存频率和功耗上限保持不变。
 - 使用 `--cclk`、`--mclk` 和 `--pl` 手动调整频率和功耗上限。`--find-undervolt` 可在负载下测试适合降压的核心频率偏移量。
 
-RTX 5090 核心固定在 1650 MHz 时，将显存频率从 13,801 MHz 降至 810 MHz，V3 算力保持在 275 TH/s，显卡功耗从 238 W 降至 226 W。V4 FP8 测试中，将显存频率降至 7001 MHz 后，能效提高了 3.8% 至 4.2%。以上均为离线测试。
+Linux CUDA 12.8 离线 V4 4096³ 测试中，RTX 3090 在 1500/9501 MHz 下从 0.997 提升到 **1.487 TMAC/s**，能效提高 44%。RTX 4090 在 2100/10251 MHz 下从 2.164 提升到 **3.209 TMAC/s**，能效提高 9.3%。以上是测试版计算库与 0.2.10 的对比，需手动启用。 [配置与实测](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 [调优指南（英文）](TUNING_GUIDE_EN.md) · [计算器](https://danusha2345.github.io/danusha-pearl-miner/)
 
 ## 命令行参考
 
 <details>
-<summary>展开全部启动参数、别名和使用限制（0.2.10）</summary>
+<summary>展开全部启动参数、别名和使用限制（0.2.11）</summary>
 
 以下列出 84 个长选项和 8 个短选项，含别名。选项区分大小写，方括号表示可选值。在解压目录中运行程序，后接所需参数。HiveOS 的额外参数栏只填选项和参数值。
 
@@ -97,7 +99,7 @@ RTX 5090 核心固定在 1650 MHz 时，将显存频率从 13,801 MHz 降至 810
 | `--find-undervolt`、`--uv-margin` | 在 NVIDIA CUDA 负载下逐步测试核心频率偏移量。从测得的上限中减去安全余量，默认余量为 30 MHz，可用第二个选项调整。若未指定 `--save-profile`，结果保存在程序目录下的 `danusha_oc_profile.json`。 |
 | `--reset-gpus` | 将所选显卡恢复为默认设置后退出。此操作会改变显卡的当前状态。 |
 
-调节频率、电压和风扇需要驱动支持及相应权限。即使 `--find-undervolt` 已保存配置，驱动也可能没有维持设定的偏移量。测试中断时，保存的配置也可能尚未通过完整验证。请核对实际频率和验证日志。
+调节频率、电压和风扇需要驱动支持及相应权限。`--find-undervolt` 通过 NVML 回读 P0 偏移量。所有选定显卡通过最终验证并确认偏移量已归零后才保存配置。测试中断时不会保存新配置。
 
 ### 散热、保护和系统设置
 
@@ -131,7 +133,7 @@ RTX 5090 核心固定在 1650 MHz 时，将显存频率从 13,801 MHz 降至 810
 | `--eff-tune` [百分比] | 连接矿池后在线优化 CUDA 能效。允许的算力降幅为 0–50%，默认 3%。 |
 | `--kwh-price`、`--coin-rev` | 供 `--eff-tune` 使用，分别表示每千瓦时电费和每天每 TH/s 的收入，均以美元计。 |
 
-HIP 和 XMX 需要 Linux 安装包中的相应库。`--algo v4` 只指定算法版本，实际使用的计算内核以日志为准。0.2.10 在 RTX 4090 上默认使用精确的 SIMT 实现，早期原生 FP8 的测试数据不适用于此路径。
+HIP 和 XMX 需要 Linux 安装包中的相应库。`--algo v4` 只指定算法版本，实际使用的计算内核以日志为准。0.2.11 在 RTX 4090 上默认使用精确的 SIMT 实现，早期原生 FP8 的测试数据不适用于此路径。
 
 ### 监控、通知和更新
 

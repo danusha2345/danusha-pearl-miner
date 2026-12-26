@@ -1,12 +1,14 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.10
+# danusha Pearl Miner 0.2.11
 
 [Русский](README.md) · **English** · [中文](README_ZH.md)
 
 Pearl (PRL) miner for V3 and V4 FP8. Windows and Linux x64, HiveOS. Developer fee 1%.
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
+
+**New in 0.2.11** · Two optional V4 profiles for the RTX 3090 and 4090, better V3 job recovery and stricter undervolt checks.
 
 ## Quick start
 
@@ -28,7 +30,7 @@ In HiveOS select **Custom**, enter `danusha_pearl_miner` and paste the direct li
 - `--preset perf-watt` sets the desktop RTX 5090 core to 1800 MHz and leaves memory and power limits unchanged.
 - Use `--cclk`, `--mclk` and `--pl` for manual tuning or `--find-undervolt` for undervolting.
 
-At a 1650 MHz core clock on an RTX 5090, lowering memory from 13,801 to 810 MHz cut V3 board power from 238 to 226 W at 275 TH/s. In the V4 FP8 test, 7001 MHz memory improved efficiency by 3.8–4.2%. Both tests ran offline.
+In an offline V4 4096³ test on Linux with CUDA 12.8, the RTX 3090 at 1500/9501 MHz reached **1.487 vs 0.997 TMAC/s** (+44% efficiency). The RTX 4090 at 2100/10251 MHz reached **3.209 vs 2.164 TMAC/s** (+9.3% efficiency). These were pre-release libraries compared with 0.2.10. Both profiles are opt-in. [Profiles and results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
 <summary><strong>All command-line options and limits · clocks, profiles, diagnostics and API</strong></summary>
@@ -137,13 +139,13 @@ CSV means comma-separated values in `-d` order. A single value applies to all se
 | `--update`, `--self-update` | Download, verify SHA-256 and install an update from GitHub. |
 | `--no-update-check` | Disable the background update check. |
 
-### Limits in 0.2.10
+### Limits in 0.2.11
 
 - `DANUSHA_SYNC_MODE=block` is a V3 CUDA environment variable. It switches from spinning to blocking while waiting for the GPU. Compare CPU use and throughput on the same job. Unset the variable and restart to restore the default.
 - The launcher has no `difficulty` option for pool sessions. Unknown flags may be silently ignored. Use the authorization parameters supported by your pool.
 - With pool settings present, `--v4-test` does not guarantee offline operation. `--algo v4` selects the algorithm without guaranteeing a specific kernel. RTX 3090 and 4090 default to exact SIMT. RTX 50 series uses native FP8. Compare runs at identical matrix dimensions.
 - Linux and HiveOS include V4 CUDA libraries `cu128` and `cu133`. Windows includes `cu128` and `cu135`. HIP and XMX require the corresponding Linux libraries. Check the actual selection in the log.
-- Interrupting `--find-undervolt` can still leave a saved profile. Check the final confirmation for each GPU and verify the actual offset with the driver.
+- `--find-undervolt` reads back the P0 offset through NVML. A profile is saved only after confirmation on every selected GPU and a verified reset to zero. An interrupted scan does not save a new profile.
 
 </details>
 

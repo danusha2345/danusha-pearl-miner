@@ -1,4 +1,4 @@
-# danusha Pearl Miner 0.2.10 · GPU tuning
+# danusha Pearl Miner 0.2.11 · GPU tuning
 
 [Русский](TUNING_GUIDE.md) · **English** · [All options in the README](README_EN.md) · [Calculator](https://danusha2345.github.io/danusha-pearl-miner/)
 
@@ -40,12 +40,26 @@ Per-GPU lists follow the order in `-d`. In `-d 2,0 --preset quiet,balanced`, GPU
 
 - **V3 CUDA.** If the CPU is busy, compare the default run with the environment variable `DANUSHA_SYNC_MODE=block`. This switches to blocking waits for GPU completion. Measure CPU time and throughput on the same job. Unset the variable and restart to restore the default.
 - **V4.** By default the guard skips or releases memory locks below **1500 MHz**, including when `--algo auto` switches from V3. `--force-low-mclk` disables this guard. The software threshold does not determine the most efficient clock.
-- **Kernel choice.** In 0.2.10, RTX 3090 and 4090 use exact SIMT for V4 by default. RTX 50 series uses native FP8. Use `--tune` to benchmark V4 kernels or `--retune` to repeat the search.
+- **Kernel choice.** In 0.2.11, RTX 3090 and 4090 use exact SIMT for V4 by default. RTX 50 series uses native FP8. Use `--tune` to benchmark V4 kernels or `--retune` to repeat the search.
 - **Efficiency.** `--eff-tune` operates during CUDA pool mining. Its value is the allowed percentage drop in speed. `--kwh-price` and `--coin-rev` supply electricity cost and revenue.
+
+### Optional V4 profiles for the RTX 3090 and 4090
+
+For a single card on Linux, run these commands in the same shell before starting the miner. Select `--algo v4 --cuda-backend cu128`. Use a separate process for other GPU models.
+
+```bash
+export DANUSHA_V4_VARIANT=0 DANUSHA_V4_BATCH_STACK=4
+export DANUSHA_V4_SIMT_PAD=1 DANUSHA_V4_SIMT_PIPE=1
+export DANUSHA_V4_SIMT_GROUP=8  # RTX 3090
+# export DANUSHA_V4_SIMT_GROUP=0  # RTX 4090
+export DANUSHA_V4_TRACE_PATH=1
+```
+
+For the 4090, use group 0 instead of 8. Check for `stride=144 parity=65536` and `pipe=1` in the log. N must be divisible by 32. Do not enable this on RTX 50 series. Remove the six variables and restart to restore automatic selection. Results were measured with pre-release libraries at 4096³. Memory at 810 MHz slowed the RTX 3090 sharply. [Measurements](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 ## Undervolting and limits
 
-On NVIDIA CUDA, `--find-undervolt` adjusts the core offset under load. `--uv-margin` sets a margin below the last passing offset, default 30 MHz. Keep a separate copy of the previous profile. Version 0.2.10 can leave a saved profile after an interrupted test. Check final confirmation and the actual offset for each GPU, then repeat the test on the intended algorithm.
+`--find-undervolt` reads back the P0 offset through NVML. A profile is saved only after confirmation on every selected GPU and a verified reset to zero. An interrupted scan does not save a new profile. `--uv-margin` subtracts 30 MHz by default. Back up the old profile and check stability on the intended algorithm.
 
 `--vf-lock-mv` requires Windows NVAPI. Both `--vcore-target` and `--fabric-clock-ratio` require `--cclk`. Use `--nvrm-probe` to check XBAR and MSVDD support. Available controls depend on the GPU, driver and permissions. See the [command reference](README_EN.md) for ranges and limits.
 
