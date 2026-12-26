@@ -26,8 +26,123 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 
 - 默认使用 `--algo auto`，根据矿池任务自动选择版本。也可用 `--algo v3` 或 `--algo v4` 手动指定。
 - `--preset perf-watt` 将桌面版 RTX 5090 的核心频率设为 1800 MHz，显存频率和功耗上限保持不变。
-- 使用 `--cclk`、`--mclk` 和 `--pl` 手动调整频率和功耗上限。自动降压使用 `--find-undervolt`。
+- 使用 `--cclk`、`--mclk` 和 `--pl` 手动调整频率和功耗上限。`--find-undervolt` 可在负载下测试适合降压的核心频率偏移量。
 
 RTX 5090 核心固定在 1650 MHz 时，将显存频率从 13,801 MHz 降至 810 MHz，V3 算力保持在 275 TH/s，显卡功耗从 238 W 降至 226 W。V4 FP8 测试中，将显存频率降至 7001 MHz 后，能效提高了 3.8% 至 4.2%。以上均为离线测试。
 
 [调优指南（英文）](TUNING_GUIDE_EN.md) · [计算器](https://danusha2345.github.io/danusha-pearl-miner/)
+
+## 命令行参考
+
+<details>
+<summary>展开全部启动参数、别名和使用限制（0.2.10）</summary>
+
+以下列出 84 个长选项和 8 个短选项，含别名。选项区分大小写，方括号表示可选值。在解压目录中运行程序，后接所需参数。HiveOS 的额外参数栏只填选项和参数值。
+
+查看帮助和版本不会初始化 GPU，列出设备只会查询驱动程序。帮助中的 `danusha-launcher` 是启动器名称。请按操作系统选用以下命令，每次运行一条。
+
+```powershell
+.\danusha_pearl_miner.exe --help
+.\danusha_pearl_miner.exe --version
+.\danusha_pearl_miner.exe --list-devices
+```
+
+```bash
+./danusha-pearl-miner --help
+./danusha-pearl-miner --version
+./danusha-pearl-miner --list-devices
+```
+
+### 设备、算法和矿池
+
+| 选项 | 用法 |
+|---|---|
+| `-h`、`--help` | 显示帮助后退出。 |
+| `-V`、`--version` | 显示版本后退出。短选项使用大写 V。 |
+| `--list-devices` | 列出检测到的设备后退出。 |
+| `-d`、`--devices`、`--device` | 按编号选择显卡，如 `-d 0,1` 或 `-d 0 1`。也可使用 PCI BDF 标识符或 `all`。 |
+| `-a`、`--algo` | 默认 `auto`。V3 可用 `v3`、`pearl`、`pearl-v3`、`pearlv3`、`pearlhash`。V4 可用 `v4`、`pearl-v4`、`pearlv4`、`fp8`、`pearl-fp8`。 |
+| `--backend` | `auto` 依次尝试 CUDA、HIP、XMX。也可指定 `cuda`、`hip` 或 `xmx`。 |
+| `--cuda-backend` | 默认 `auto`。V4 在 Linux 和 HiveOS 下提供 `cu128`、`cu133`，在 Windows 下提供 `cu128`、`cu135`。 |
+| `-o`、`--pool`、`--url` | 指定矿池连接地址。重复使用可添加备用矿池。 |
+| `--pool-auto-ping` | 测试各矿池的 TCP 连接，根据结果选择可用矿池。 |
+| `-u`、`--wallet`、`--user` | 指定收款钱包或矿池用户名。 |
+| `-w`、`--worker` | 指定矿机名。 |
+| `-p`、`--pass`、`--password` | 设置矿池密码或认证参数，默认为 `x`。 |
+| `--agent`、`--proxy` | 前者设置 Stratum 客户端标识，后者指定 SOCKS5 代理。 |
+| `--tls-insecure` | 放宽 TLS 证书校验，降低连接安全性。 |
+| `--quiet-dev-fee` | 隐藏开发者费用时段的日志，费率仍为 1%。 |
+
+启动器可能忽略未知选项。Windows 的 `start-pool.bat` 中的 `--difficulty` 不受启动器支持，无法设置矿池会话难度。请使用矿池支持的认证参数。
+
+### 频率、电压和配置文件
+
+支持逐卡设置的选项可用英文逗号分隔多个值，顺序与 `-d` 一致。单个值适用于所有选中的显卡。列表不足时，后续显卡沿用最后一个值。数值列表中的空项或 `-` 表示跳过该卡，已应用的设置保持不变。
+
+| 选项 | 用法与限制 |
+|---|---|
+| `--preset` | 逐卡选择 `quiet`、`eco`、`balanced`、`max`、`safe-12v`（别名 `safe`）或 `perf-watt`。`perf-watt` 仅适用于桌面版 RTX 5090，在 V3 和 V4 下将核心频率设为 1800 MHz，显存频率、频率偏移、风扇和功耗上限不变。手动指定的 `--cclk` 优先。 |
+| `--cclk`、`--mclk` | 分别锁定核心和显存频率，单位为 MHz，支持逐卡设置。 |
+| `--coff`、`--moff` | 分别设置核心和显存频率偏移量，单位为 MHz，支持逐卡设置。 |
+| `--pl` | 设置功耗上限，单位为 W，支持逐卡设置。 |
+| `--lock-mclk` | 通过 `nvidia-smi` 统一锁定 NVIDIA 显卡的显存频率。只接受一个整数，单位为 MHz。 |
+| `--force-low-mclk` | 解除 V4 的显存频率下限保护，允许将显存频率锁定在 1500 MHz 以下。 |
+| `--vf-lock-mv` | 通过 Windows NVAPI 锁定电压频率曲线上的工作点，以 mV 指定电压。 |
+| `--vcore-target` | 设置目标核心电压，须同时指定 `--cclk`。范围为 575–1150 mV，默认下限为 700 mV。 |
+| `--override-voltage-cap` | 允许 `--vcore-target` 使用 575–699 mV。电压过低可能导致运行不稳定。 |
+| `--fabric-clock-ratio`、`--xbar-ratio` | 通过 RMControl 设置 XBAR 频率比，须同时指定 `--cclk`。取值 `0.45` 至 `1.00`，V4 至少为 `0.75`。小数点使用英文句点。 |
+| `--fabric-min-mv` | 设置 MSVDD 电压下限，范围为 575–1000 mV，需要 RMControl 支持。 |
+| `--power-save` | 逐卡设置节能等级 0–3。效果取决于计算内核是否支持。 |
+| `--profile`、`--save-profile` | 后接文件名，分别用于读取和保存 JSON 格式的显卡设置。加载时，命令行显式指定的值优先。 |
+| `--find-undervolt`、`--uv-margin` | 在 NVIDIA CUDA 负载下逐步测试核心频率偏移量。从测得的上限中减去安全余量，默认余量为 30 MHz，可用第二个选项调整。若未指定 `--save-profile`，结果保存在程序目录下的 `danusha_oc_profile.json`。 |
+| `--reset-gpus` | 将所选显卡恢复为默认设置后退出。此操作会改变显卡的当前状态。 |
+
+调节频率、电压和风扇需要驱动支持及相应权限。即使 `--find-undervolt` 已保存配置，驱动也可能没有维持设定的偏移量。测试中断时，保存的配置也可能尚未通过完整验证。请核对实际频率和验证日志。
+
+### 散热、保护和系统设置
+
+| 选项 | 用法与限制 |
+|---|---|
+| `--fan` | 逐卡设置固定风扇转速百分比（0–100）或 `auto`。 |
+| `--fan-eco`、`--target-temp` | 启用自动调速并设置 GPU 目标温度。默认 52 °C，`quiet` 模式为 58 °C。 |
+| `--fan-min`、`--fan-max` | 自动调速的下限和上限，默认分别为 30% 和 75%。`quiet` 模式的上限为 45%。 |
+| `--max-temp` | GPU 达到指定温度时暂停，单位为 °C。默认值 0 表示关闭此功能。 |
+| `--watchdog` [秒]、`--watchdog-timeout`、`--no-watchdog` | 监测程序是否卡死，默认超时为 45 秒。若 `--watchdog-timeout` 的值大于 0，则优先使用该值（秒）。使用 `--watchdog 0` 或 `--no-watchdog` 可关闭监测。 |
+| `--yield-gpu` | 其他程序使用显卡时自动暂停挖矿。 |
+| `--deep-eco`、`--pcie-gen` | 仅限 Linux 的 root 用户，会改变系统设置。前者调整 PCI 电源管理并解除 HDA 和 USB-C 设备的驱动绑定，后者将 PCIe 链路降至第 1 代或第 2 代，取值 `1` 或 `2`。 |
+| `--amd-vo`、`--amd-sclk`、`--amd-mclk` | 在 Linux 下通过 AMD 驱动的 sysfs 接口设置电压偏移量（mV）、最高核心频率和最高显存频率（MHz）。 |
+| `--amd-soc-floor` | 在 Linux 下运行 V3 时，将 AMD 显卡的 SoC 和 FCLK 固定在状态 0。 |
+
+### 诊断、V4 和自动调优
+
+除只读探测外，以下测试都会产生负载。离线测试 V4 时，在程序名后加上 `--algo v4 --v4-test --no-update-check`，不要指定矿池。连接矿池后，即使指定 `--v4-test` 也可能进入挖矿模式。
+
+| 选项 | 用法与限制 |
+|---|---|
+| `--nvrm-probe` | 通过 RMControl 以只读方式检查 XBAR 和 MSVDD 是否可用，然后退出。 |
+| `--gpu-test` [模式]、`--mem-test` [模式] | 分别测试 GPU 计算和显存。可选 `quick`（默认）或 `full`。 |
+| `--hip-selftest`、`--hip-bench` | 分别运行 AMD HIP 自检和性能测试。 |
+| `--xmx-selftest`、`--xmx-bench` | 分别运行 Intel XMX 自检和性能测试。 |
+| `--v4-test` | 未指定矿池时运行 V4 离线自检和性能测试。 |
+| `--v4-m`、`--v4-n`、`--v4-k` | 设置 V4 矩阵的三个维度，默认均为 1024。 |
+| `--v4-batches` | 指定批次数。测试时默认为 5，连接矿池时 0 表示持续运行。 |
+| `--v4-nbits` | 以十六进制指定测试难度，默认为 `0x1e0fffff`。 |
+| `--tune`、`--retune` | 自动选择 V4 计算内核。`--retune` 跳过缓存重新测试，与 `--eff-tune` 一起使用时也会重新进行能效调优。 |
+| `--eff-tune` [百分比] | 连接矿池后在线优化 CUDA 能效。允许的算力降幅为 0–50%，默认 3%。 |
+| `--kwh-price`、`--coin-rev` | 供 `--eff-tune` 使用，分别表示每千瓦时电费和每天每 TH/s 的收入，均以美元计。 |
+
+HIP 和 XMX 需要 Linux 安装包中的相应库。`--algo v4` 只指定算法版本，实际使用的计算内核以日志为准。0.2.10 在 RTX 4090 上默认使用精确的 SIMT 实现，早期原生 FP8 的测试数据不适用于此路径。
+
+### 监控、通知和更新
+
+| 选项 | 用法 |
+|---|---|
+| `--api-port` | 设置本地 HTTP API 和网页界面的端口。默认关闭，HiveOS 脚本会填入 4067。 |
+| `--api-control` | 允许通过本地 API 发送控制请求。单独使用不会开启端口。 |
+| `--oc-live` | 允许通过网页实时调整显卡参数，同时启用 API 控制。未指定端口时使用 4067。 |
+| `--alert-webhook` | 指定接收告警的 Webhook 地址。 |
+| `--alert-drop-pct`、`--alert-temp`、`--alert-cooldown` | 分别设置算力下降阈值、温度阈值和同类告警的最短间隔，默认值为 20%、85 °C 和 300 秒。 |
+| `--update`、`--self-update` | 从 GitHub 下载更新，核对 SHA-256 后安装。 |
+| `--no-update-check` | 关闭启动时的后台更新检查。 |
+
+</details>
