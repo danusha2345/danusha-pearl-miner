@@ -10,6 +10,8 @@ Pearl (PRL) miner for V3 and V4 FP8. Windows and Linux x64, HiveOS. Developer fe
 
 **New in 0.2.11** · Two optional V4 profiles for the RTX 3090 and 4090, better V3 job recovery and stricter undervolt checks.
 
+> The rebuilt 0.2.11 requires `-d ID` or `-d all` for `--reset-gpus` and rejects `--dry-run`. The original 0.2.11 archive ignored `--dry-run` and could reset all GPUs. Never use it to preview a reset.
+
 ## Quick start
 
 Extract the entire archive. Replace `POOL_URL` with the pool URL including scheme and port, and `WALLET` with your PRL address. Use the first command on Windows and the second on Linux.
@@ -30,7 +32,9 @@ In HiveOS select **Custom**, enter `danusha_pearl_miner` and paste the direct li
 - `--preset perf-watt` sets the desktop RTX 5090 core to 1800 MHz and leaves memory and power limits unchanged.
 - Use `--cclk`, `--mclk` and `--pl` for manual tuning or `--find-undervolt` for undervolting.
 
-In an offline V4 4096³ test on Linux with CUDA 12.8, the RTX 3090 at 1500/9501 MHz reached **1.487 vs 0.997 TMAC/s** (+44% efficiency). The RTX 4090 at 2100/10251 MHz reached **3.209 vs 2.164 TMAC/s** (+9.3% efficiency). These were pre-release libraries compared with 0.2.10. Both profiles are opt-in. [Profiles and results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
+In an offline V4 4096³ test on Linux with CUDA 12.8, the RTX 3090 at 1500/9501 MHz reached **1.487 vs 0.997 TMAC/s** (+44% efficiency). The RTX 4090 at 2100/10251 MHz reached **3.209 vs 2.164 TMAC/s** (+9.3% efficiency). These were pre-release libraries compared with 0.2.10. Both profiles are opt-in.
+
+In the V4 profile with `DANUSHA_V4_SIMT_PAD=1`, N must be divisible by 32, 128, 256 or 512 for `DANUSHA_V4_SIMT_GROUP` values 0, 4, 8 or 16 respectively. Group 8 accepts N=4096 and rejects N=384. [Profiles and results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
 <summary><strong>All command-line options and limits · clocks, profiles, diagnostics and API</strong></summary>
@@ -93,7 +97,7 @@ CSV means comma-separated values in `-d` order. A single value applies to all se
 | `--power-save` | Power-saving level 0–3, CSV. Effect depends on kernel support. |
 | `--profile FILE` · `--save-profile FILE` | Load or save GPU settings in JSON. Explicit command-line values take priority when loading. |
 | `--find-undervolt` · `--uv-margin MHz` | Test core offsets under load on NVIDIA CUDA. The margin defaults to 30 MHz below the highest passing offset. Without `--save-profile`, the output is `danusha_oc_profile.json` beside the executable. |
-| `--reset-gpus` | Restore stock settings on selected GPUs and exit. Changes GPU state. |
+| `--reset-gpus` | Restore stock settings and exit. Requires `-d ID` or `-d all`. No preview mode. |
 
 ### Fans, protection and system settings
 
@@ -144,8 +148,9 @@ CSV means comma-separated values in `-d` order. A single value applies to all se
 - `DANUSHA_SYNC_MODE=block` is a V3 CUDA environment variable. It switches from spinning to blocking while waiting for the GPU. Compare CPU use and throughput on the same job. Unset the variable and restart to restore the default.
 - The launcher has no `difficulty` option for pool sessions. Unknown flags may be silently ignored. Use the authorization parameters supported by your pool.
 - With pool settings present, `--v4-test` does not guarantee offline operation. `--algo v4` selects the algorithm without guaranteeing a specific kernel. RTX 3090 and 4090 default to exact SIMT. RTX 50 series uses native FP8. Compare runs at identical matrix dimensions.
-- Linux and HiveOS include V4 CUDA libraries `cu128` and `cu133`. Windows includes `cu128` and `cu135`. HIP and XMX require the corresponding Linux libraries. Check the actual selection in the log.
-- `--find-undervolt` reads back the P0 offset through NVML. A profile is saved only after confirmation on every selected GPU and a verified reset to zero. An interrupted scan does not save a new profile.
+- Linux and HiveOS include V4 CUDA libraries `cu128` and `cu133`. On Windows, `cu135` is a compatibility copy of `cu128`. Both names load the same CUDA 12.8 build. HIP and XMX require the corresponding Linux libraries. Check the actual selection in the log.
+- Undervolt scanning requires NVIDIA CUDA. For one GPU on Linux, run `./danusha-pearl-miner --find-undervolt -d 0`. Set any fixed clocks separately beforehand. Do not pass `--cclk` or `--mclk` with `--find-undervolt`. Neither `--preset` nor `--coff` sets the search range.
+- The scan leaves fans and clock locks unchanged. It restores the original P0 offsets and, if `--pl` was specified, the original power limit. An interruption, a failed confirmation on any GPU or an incomplete restore prevents saving a new profile.
 
 </details>
 

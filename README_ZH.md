@@ -10,6 +10,8 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 
 **0.2.11 更新** · 为 RTX 3090 和 4090 新增两种可选 V4 配置，改进 V3 任务切换后的恢复和降压验证。
 
+> 重新构建的 0.2.11 要求在使用 `--reset-gpus` 时明确指定 `-d ID` 或 `-d all`，并拒绝 `--dry-run`。首版 0.2.11 会忽略 `--dry-run`，可能重置所有显卡。请勿用该参数预览重置操作。
+
 ## 快速开始
 
 完整解压安装包。将 `POOL_URL` 替换为包含协议和端口的矿池地址，将 `WALLET` 替换为你的 PRL 钱包地址。Windows 使用第一条命令，Linux 使用第二条。
@@ -30,7 +32,9 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 - `--preset perf-watt` 将桌面版 RTX 5090 的核心频率设为 1800 MHz，显存频率和功耗上限保持不变。
 - 使用 `--cclk`、`--mclk` 和 `--pl` 手动调整频率和功耗上限。`--find-undervolt` 可在负载下测试适合降压的核心频率偏移量。
 
-Linux CUDA 12.8 离线 V4 4096³ 测试中，RTX 3090 在 1500/9501 MHz 下从 0.997 提升到 **1.487 TMAC/s**，能效提高 44%。RTX 4090 在 2100/10251 MHz 下从 2.164 提升到 **3.209 TMAC/s**，能效提高 9.3%。以上是测试版计算库与 0.2.10 的对比，需手动启用。 [配置与实测](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
+Linux CUDA 12.8 离线 V4 4096³ 测试中，RTX 3090 在 1500/9501 MHz 下从 0.997 提升到 **1.487 TMAC/s**，能效提高 44%。RTX 4090 在 2100/10251 MHz 下从 2.164 提升到 **3.209 TMAC/s**，能效提高 9.3%。以上是测试版计算库与 0.2.10 的对比，需手动启用。
+
+V4 开启 `DANUSHA_V4_SIMT_PAD=1` 时，`DANUSHA_V4_SIMT_GROUP` 取 0、4、8、16 时，N 必须分别为 32、128、256、512 的整数倍。组大小为 8 时，N=4096 有效，N=384 会报错。 [配置与实测](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 [调优指南（英文）](TUNING_GUIDE_EN.md) · [计算器](https://danusha2345.github.io/danusha-pearl-miner/)
 
@@ -65,7 +69,7 @@ Linux CUDA 12.8 离线 V4 4096³ 测试中，RTX 3090 在 1500/9501 MHz 下从 0
 | `-d`、`--devices`、`--device` | 按编号选择显卡，如 `-d 0,1` 或 `-d 0 1`。也可使用 PCI BDF 标识符或 `all`。 |
 | `-a`、`--algo` | 默认 `auto`。V3 可用 `v3`、`pearl`、`pearl-v3`、`pearlv3`、`pearlhash`。V4 可用 `v4`、`pearl-v4`、`pearlv4`、`fp8`、`pearl-fp8`。 |
 | `--backend` | `auto` 依次尝试 CUDA、HIP、XMX。也可指定 `cuda`、`hip` 或 `xmx`。 |
-| `--cuda-backend` | 默认 `auto`。V4 在 Linux 和 HiveOS 下提供 `cu128`、`cu133`，在 Windows 下提供 `cu128`、`cu135`。 |
+| `--cuda-backend` | 默认 `auto`。V4 在 Linux 和 HiveOS 下提供 `cu128`、`cu133`，Windows 版的 `cu135` 是为兼容性保留的 `cu128` 副本，两个名称均加载同一 CUDA 12.8 构建。 |
 | `-o`、`--pool`、`--url` | 指定矿池连接地址。重复使用可添加备用矿池。 |
 | `--pool-auto-ping` | 测试各矿池的 TCP 连接，根据结果选择可用矿池。 |
 | `-u`、`--wallet`、`--user` | 指定收款钱包或矿池用户名。 |
@@ -97,9 +101,13 @@ Linux CUDA 12.8 离线 V4 4096³ 测试中，RTX 3090 在 1500/9501 MHz 下从 0
 | `--power-save` | 逐卡设置节能等级 0–3。效果取决于计算内核是否支持。 |
 | `--profile`、`--save-profile` | 后接文件名，分别用于读取和保存 JSON 格式的显卡设置。加载时，命令行显式指定的值优先。 |
 | `--find-undervolt`、`--uv-margin` | 在 NVIDIA CUDA 负载下逐步测试核心频率偏移量。从测得的上限中减去安全余量，默认余量为 30 MHz，可用第二个选项调整。若未指定 `--save-profile`，结果保存在程序目录下的 `danusha_oc_profile.json`。 |
-| `--reset-gpus` | 将所选显卡恢复为默认设置后退出。此操作会改变显卡的当前状态。 |
+| `--reset-gpus` | 恢复所选显卡的默认设置并退出。必须指定 `-d ID` 或 `-d all`。不支持预演。 |
 
-调节频率、电压和风扇需要驱动支持及相应权限。`--find-undervolt` 通过 NVML 回读 P0 偏移量。所有选定显卡通过最终验证并确认偏移量已归零后才保存配置。测试中断时不会保存新配置。
+调节频率、电压和风扇需要驱动支持及相应权限。
+
+降压测试仅支持 NVIDIA CUDA。Linux 单卡示例为 `./danusha-pearl-miner --find-undervolt -d 0`。如需锁定频率，请提前单独设置。请勿将 `--cclk` 或 `--mclk` 与 `--find-undervolt` 一起使用。`--preset` 和 `--coff` 均不决定搜索范围。
+
+测试不会更改风扇设置或频率锁定。测试结束后会恢复原始 P0 偏移量。若指定了 `--pl`，还会恢复原始功耗上限。测试中断、任一显卡确认失败或未能完全恢复原始设置时，均不会保存新配置。
 
 ### 散热、保护和系统设置
 

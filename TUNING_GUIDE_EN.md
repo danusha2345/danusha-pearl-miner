@@ -32,7 +32,7 @@ For V4, record `--v4-m`, `--v4-n`, `--v4-k` and `--v4-batches` with the result. 
 | Set clocks and offsets | `--cclk` and `--mclk` lock clocks. `--coff` and `--moff` set offsets. All use MHz. `--pl` takes watts. |
 | Control cooling | `--fan-eco` adjusts fan speed toward `--target-temp` between `--fan-min` and `--fan-max`. `--fan` accepts a fixed percentage or `auto`. `--max-temp` sets a separate pause threshold. |
 | Reuse settings | `--save-profile rig.json` saves settings. `--profile rig.json` loads them. Explicit command-line values take priority. |
-| Restore stock settings | `--reset-gpus` changes the selected GPUs and exits. Check the `-d` list first and stop other tools that control those devices. |
+| Restore stock settings | The rebuilt 0.2.11 requires `-d ID` or `-d all` for `--reset-gpus` and rejects `--dry-run`. The original 0.2.11 archive ignored `--dry-run` and could reset all GPUs. Never use it to preview a reset. Stop other GPU control tools first. |
 
 Per-GPU lists follow the order in `-d`. In `-d 2,0 --preset quiet,balanced`, GPU 2 gets the first profile. In numeric lists an empty field or `-` omits an explicit value, so a profile default may still apply. A short list repeats the last element.
 
@@ -55,11 +55,19 @@ export DANUSHA_V4_SIMT_GROUP=8  # RTX 3090
 export DANUSHA_V4_TRACE_PATH=1
 ```
 
-For the 4090, use group 0 instead of 8. Check for `stride=144 parity=65536` and `pipe=1` in the log. N must be divisible by 32. Do not enable this on RTX 50 series. Remove the six variables and restart to restore automatic selection. Results were measured with pre-release libraries at 4096³. Memory at 810 MHz slowed the RTX 3090 sharply. [Measurements](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
+For the 4090, use group 0 instead of 8. Check for `stride=144 parity=65536` and `pipe=1` in the log.
+
+In the V4 profile with `DANUSHA_V4_SIMT_PAD=1`, N must be divisible by 32, 128, 256 or 512 for `DANUSHA_V4_SIMT_GROUP` values 0, 4, 8 or 16 respectively. Group 8 accepts N=4096 and rejects N=384. On Windows, `cu135` is a compatibility copy of `cu128`. Both names load the same CUDA 12.8 build.
+
+Do not enable this on RTX 50 series. Remove the six variables and restart to restore automatic selection. Results were measured with pre-release libraries at 4096³. Memory at 810 MHz slowed the RTX 3090 sharply. [Measurements](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 ## Undervolting and limits
 
-`--find-undervolt` reads back the P0 offset through NVML. A profile is saved only after confirmation on every selected GPU and a verified reset to zero. An interrupted scan does not save a new profile. `--uv-margin` subtracts 30 MHz by default. Back up the old profile and check stability on the intended algorithm.
+Undervolt scanning requires NVIDIA CUDA. For one GPU on Linux, run `./danusha-pearl-miner --find-undervolt -d 0`. Set any fixed clocks separately beforehand. Do not pass `--cclk` or `--mclk` with `--find-undervolt`. Neither `--preset` nor `--coff` sets the search range.
+
+The scan leaves fans and clock locks unchanged. It restores the original P0 offsets and, if `--pl` was specified, the original power limit. An interruption, a failed confirmation on any GPU or an incomplete restore prevents saving a new profile.
+
+`--uv-margin` subtracts 30 MHz by default. Back up the old profile and check stability on the intended algorithm.
 
 `--vf-lock-mv` requires Windows NVAPI. Both `--vcore-target` and `--fabric-clock-ratio` require `--cclk`. Use `--nvrm-probe` to check XBAR and MSVDD support. Available controls depend on the GPU, driver and permissions. See the [command reference](README_EN.md) for ranges and limits.
 
