@@ -1,4 +1,4 @@
-# danusha Pearl Miner 0.2.11 · GPU tuning
+# danusha Pearl Miner 0.2.12 · GPU tuning
 
 [Русский](TUNING_GUIDE.md) · **English** · [All options in the README](README_EN.md) · [Calculator](https://danusha2345.github.io/danusha-pearl-miner/)
 
@@ -32,7 +32,7 @@ For V4, record `--v4-m`, `--v4-n`, `--v4-k` and `--v4-batches` with the result. 
 | Set clocks and offsets | `--cclk` and `--mclk` lock clocks. `--coff` and `--moff` set offsets. All use MHz. `--pl` takes watts. |
 | Control cooling | `--fan-eco` adjusts fan speed toward `--target-temp` between `--fan-min` and `--fan-max`. `--fan` accepts a fixed percentage or `auto`. `--max-temp` sets a separate pause threshold. |
 | Reuse settings | `--save-profile rig.json` saves settings. `--profile rig.json` loads them. Explicit command-line values take priority. |
-| Restore stock settings | The rebuilt 0.2.11 requires `-d ID` or `-d all` for `--reset-gpus` and rejects `--dry-run`. The original 0.2.11 archive ignored `--dry-run` and could reset all GPUs. Never use it to preview a reset. Stop other GPU control tools first. |
+| Restore stock settings | The rebuilt 0.2.12 requires `-d ID` or `-d all` for `--reset-gpus` and rejects `--dry-run`. The original 0.2.12 archive ignored `--dry-run` and could reset all GPUs. Never use it to preview a reset. Stop other GPU control tools first. |
 
 Per-GPU lists follow the order in `-d`. In `-d 2,0 --preset quiet,balanced`, GPU 2 gets the first profile. In numeric lists an empty field or `-` omits an explicit value, so a profile default may still apply. A short list repeats the last element.
 
@@ -40,7 +40,7 @@ Per-GPU lists follow the order in `-d`. In `-d 2,0 --preset quiet,balanced`, GPU
 
 - **V3 CUDA.** If the CPU is busy, compare the default run with the environment variable `DANUSHA_SYNC_MODE=block`. This switches to blocking waits for GPU completion. Measure CPU time and throughput on the same job. Unset the variable and restart to restore the default.
 - **V4.** By default the guard skips or releases memory locks below **1500 MHz**, including when `--algo auto` switches from V3. `--force-low-mclk` disables this guard. The software threshold does not determine the most efficient clock.
-- **Kernel choice.** In 0.2.11, RTX 3090 and 4090 use exact SIMT for V4 by default. RTX 50 series uses native FP8. Use `--tune` to benchmark V4 kernels or `--retune` to repeat the search.
+- **Kernel choice.** In 0.2.12, RTX 3090 and 4090 use exact SIMT for V4 by default. RTX 50 series uses native FP8. Use `--tune` to benchmark V4 kernels or `--retune` to repeat the search.
 - **Efficiency.** `--eff-tune` operates during CUDA pool mining. Its value is the allowed percentage drop in speed. `--kwh-price` and `--coin-rev` supply electricity cost and revenue.
 
 ### Optional V4 profiles for the RTX 3090 and 4090

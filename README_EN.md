@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.11
+# danusha Pearl Miner 0.2.12
 
 [Русский](README.md) · **English** · [中文](README_ZH.md)
 
@@ -8,9 +8,9 @@ Pearl (PRL) miner for V3 and V4 FP8. Windows and Linux x64, HiveOS. Developer fe
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**New in 0.2.11** · Two optional V4 profiles for the RTX 3090 and 4090, better V3 job recovery and stricter undervolt checks.
+**New in 0.2.12** · Faster Pearl V4 on RTX 30xx (SM80/SM86): new 63-register zero-spill `two_replay_fast` kernel (**8 CTAs/SM / 66.7%** vs 6 CTAs/SM / 50%) plus pinned DMA for `V4GpuPrepJob`/`V4BatchSeedArg`. Paired A–B–B–A on RTX 3090 (`4096³`, `batch_stack=4`, `1455/5001 +90`): **433.49 → 446.79 GMAC/s (+3.07%)** and **2.871 → 2.921 GMAC/J (+1.74%)** with 16,384/16,384 bit-exact parity. Opt-in `DANUSHA_V4_B_L2=1` and fallback `DANUSHA_V4_FAST_REPLAY=0` included.
 
-> The rebuilt 0.2.11 requires `-d ID` or `-d all` for `--reset-gpus` and rejects `--dry-run`. The original 0.2.11 archive ignored `--dry-run` and could reset all GPUs. Never use it to preview a reset.
+> `--reset-gpus` requires `-d ID` or `-d all` and rejects `--dry-run`.
 
 ## Quick start
 
@@ -143,7 +143,7 @@ CSV means comma-separated values in `-d` order. A single value applies to all se
 | `--update`, `--self-update` | Download, verify SHA-256 and install an update from GitHub. |
 | `--no-update-check` | Disable the background update check. |
 
-### Limits in 0.2.11
+### Limits in 0.2.12
 
 - `DANUSHA_SYNC_MODE=block` is a V3 CUDA environment variable. It switches from spinning to blocking while waiting for the GPU. Compare CPU use and throughput on the same job. Unset the variable and restart to restore the default.
 - The launcher has no `difficulty` option for pool sessions. Unknown flags may be silently ignored. Use the authorization parameters supported by your pool.

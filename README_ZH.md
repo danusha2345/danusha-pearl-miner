@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.11
+# danusha Pearl Miner 0.2.12
 
 [Русский](README.md) · [English](README_EN.md) · **中文**
 
@@ -8,9 +8,9 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 
 **下载** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**0.2.11 更新** · 为 RTX 3090 和 4090 新增两种可选 V4 配置，改进 V3 任务切换后的恢复和降压验证。
+**0.2.12 更新** · 提升 RTX 30xx（SM80/SM86）Pearl V4 性能：新增 63 寄存器零溢出 `two_replay_fast` 内核（**8 CTAs/SM / 66.7%**，原 6 CTAs/SM / 50%）以及 `V4GpuPrepJob`/`V4BatchSeedArg` 的 pinned DMA。RTX 3090 A–B–B–A 实测（`4096³`，`batch_stack=4`，`1455/5001 +90`）：**433.49 → 446.79 GMAC/s（+3.07%）**，能效 **2.871 → 2.921 GMAC/J（+1.74%）**，16,384/16,384 单元逐位一致。提供可选 `DANUSHA_V4_B_L2=1` 与回退开关 `DANUSHA_V4_FAST_REPLAY=0`。
 
-> 重新构建的 0.2.11 要求在使用 `--reset-gpus` 时明确指定 `-d ID` 或 `-d all`，并拒绝 `--dry-run`。首版 0.2.11 会忽略 `--dry-run`，可能重置所有显卡。请勿用该参数预览重置操作。
+> `--reset-gpus` 必须指定 `-d ID` 或 `-d all`，并拒绝 `--dry-run`。
 
 ## 快速开始
 
@@ -41,7 +41,7 @@ V4 开启 `DANUSHA_V4_SIMT_PAD=1` 时，`DANUSHA_V4_SIMT_GROUP` 取 0、4、8、
 ## 命令行参考
 
 <details>
-<summary>展开全部启动参数、别名和使用限制（0.2.11）</summary>
+<summary>展开全部启动参数、别名和使用限制（0.2.12）</summary>
 
 以下列出 84 个长选项和 8 个短选项，含别名。选项区分大小写，方括号表示可选值。在解压目录中运行程序，后接所需参数。HiveOS 的额外参数栏只填选项和参数值。
 
@@ -141,7 +141,7 @@ V4 开启 `DANUSHA_V4_SIMT_PAD=1` 时，`DANUSHA_V4_SIMT_GROUP` 取 0、4、8、
 | `--eff-tune` [百分比] | 连接矿池后在线优化 CUDA 能效。允许的算力降幅为 0–50%，默认 3%。 |
 | `--kwh-price`、`--coin-rev` | 供 `--eff-tune` 使用，分别表示每千瓦时电费和每天每 TH/s 的收入，均以美元计。 |
 
-HIP 和 XMX 需要 Linux 安装包中的相应库。`--algo v4` 只指定算法版本，实际使用的计算内核以日志为准。0.2.11 在 RTX 4090 上默认使用精确的 SIMT 实现，早期原生 FP8 的测试数据不适用于此路径。
+HIP 和 XMX 需要 Linux 安装包中的相应库。`--algo v4` 只指定算法版本，实际使用的计算内核以日志为准。0.2.12 在 RTX 4090 上默认使用精确的 SIMT 实现，早期原生 FP8 的测试数据不适用于此路径。
 
 ### 监控、通知和更新
 
