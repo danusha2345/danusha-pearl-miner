@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.12
+# danusha Pearl Miner 0.2.13
 
 **Русский** · [English](README_EN.md) · [中文](README_ZH.md)
 
@@ -8,7 +8,9 @@
 
 **Скачать** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**В 0.2.12** ускорен Pearl V4 на RTX 30xx (SM80/SM86): новое 63-регистровое ядро `two_replay_fast` (без spill'ов, **8 CTAs/SM / 66,7%** вместо 6 CTAs/SM / 50%) и pinned DMA для `V4GpuPrepJob`/`V4BatchSeedArg`. В парном A–B–B–A тесте на RTX 3090 (`4096³`, `batch_stack=4`, `1455/5001 +90`) скорость выросла с `433,49` до **`446,79 GMAC/s` (+3,07%)**, КПД — с `2,871` до **`2,921 GMAC/J` (+1,74%)** при побитовом совпадении 16 384/16 384 ячеек. Добавлены опциональный `DANUSHA_V4_B_L2=1` и откат `DANUSHA_V4_FAST_REPLAY=0`.
+**В 0.2.13** обновлены ядра NVIDIA Pearl V3/V4 и пересобраны актуальные бэкенды AMD ROCm 7.0 HIP (`gfx1030..gfx950`, `max_GLIBC=2.7/2.2`) и Intel Arc SYCL/XMX (`acm-g10/11/12, bmg, pvc`, `max_GLIBC=2.32`, CPU parity PASS):
+- **Pearl V4:** в `v4_quantize_and_scan_fp8` подключён быстрый путь `use_fast_replay` (`1 374,064` → **`1 395,668 ops/s`, `+1,57%`** на RTX 3090 `1350/5001 +90`, `v4_selftest=0`); исправлен `h100_promote()` для 14-битных аккумуляторов `SM89/SM90` в `192×128` (`168r/0s`); шаблон `ScaleD` на `sm_90a` WGMMA убрал предупреждение `(C7514)` (`158r/0s`).
+- **Pearl V3 (`tickets`):** пропущена лишняя перестановка слов на последнем раунде `hash_block` (`6,611` → **`6,614 ops/s`, `+0,05%`**, parity `sig=(19,3070596099)`).
 
 > Для `--reset-gpus` обязателен `-d ID` или `-d all`. Программа отклоняет `--dry-run`.
 

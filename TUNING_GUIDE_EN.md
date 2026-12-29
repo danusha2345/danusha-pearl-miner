@@ -1,4 +1,4 @@
-# danusha Pearl Miner 0.2.12 · GPU tuning
+# danusha Pearl Miner 0.2.13 · GPU tuning
 
 [Русский](TUNING_GUIDE.md) · **English** · [All options in the README](README_EN.md) · [Calculator](https://danusha2345.github.io/danusha-pearl-miner/)
 

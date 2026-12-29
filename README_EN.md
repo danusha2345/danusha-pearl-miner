@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.12
+# danusha Pearl Miner 0.2.13
 
 [Русский](README.md) · **English** · [中文](README_ZH.md)
 
@@ -8,7 +8,9 @@ Pearl (PRL) miner for V3 and V4 FP8. Windows and Linux x64, HiveOS. Developer fe
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**New in 0.2.12** · Faster Pearl V4 on RTX 30xx (SM80/SM86): new 63-register zero-spill `two_replay_fast` kernel (**8 CTAs/SM / 66.7%** vs 6 CTAs/SM / 50%) plus pinned DMA for `V4GpuPrepJob`/`V4BatchSeedArg`. Paired A–B–B–A on RTX 3090 (`4096³`, `batch_stack=4`, `1455/5001 +90`): **433.49 → 446.79 GMAC/s (+3.07%)** and **2.871 → 2.921 GMAC/J (+1.74%)** with 16,384/16,384 bit-exact parity. Opt-in `DANUSHA_V4_B_L2=1` and fallback `DANUSHA_V4_FAST_REPLAY=0` included.
+**New in 0.2.13** · Updated NVIDIA Pearl V3/V4 kernels and rebuilt AMD ROCm 7.0 HIP (`gfx1030..gfx950`, `max_GLIBC=2.7/2.2`) and Intel Arc SYCL/XMX (`acm-g10/11/12, bmg, pvc`, `max_GLIBC=2.32`, CPU parity PASS) backends:
+- **Pearl V4:** wired `use_fast_replay` in `v4_quantize_and_scan_fp8` (`1,374.064` → **`1,395.668 ops/s`, `+1.57%`** on RTX 3090 `1350/5001 +90`, `v4_selftest=0`); fixed missing `h100_promote()` for `SM89/SM90` 14-bit accumulators in `192×128` (`168r/0s`); added `ScaleD` template to Hopper `sm_90a` WGMMA eliminating `(C7514)` (`158r/0s`).
+- **Pearl V3 (`tickets`):** skipped redundant final-round message permutation in `hash_block` (`6.611` → **`6.614 ops/s`, `+0.05%`**, parity `sig=(19,3070596099)`).
 
 > `--reset-gpus` requires `-d ID` or `-d all` and rejects `--dry-run`.
 

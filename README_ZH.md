@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.12
+# danusha Pearl Miner 0.2.13
 
 [Русский](README.md) · [English](README_EN.md) · **中文**
 
@@ -8,7 +8,9 @@ Pearl（PRL）挖矿软件，支持 V3 和 V4 FP8。适用于 Windows x64、Linu
 
 **下载** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**0.2.12 更新** · 提升 RTX 30xx（SM80/SM86）Pearl V4 性能：新增 63 寄存器零溢出 `two_replay_fast` 内核（**8 CTAs/SM / 66.7%**，原 6 CTAs/SM / 50%）以及 `V4GpuPrepJob`/`V4BatchSeedArg` 的 pinned DMA。RTX 3090 A–B–B–A 实测（`4096³`，`batch_stack=4`，`1455/5001 +90`）：**433.49 → 446.79 GMAC/s（+3.07%）**，能效 **2.871 → 2.921 GMAC/J（+1.74%）**，16,384/16,384 单元逐位一致。提供可选 `DANUSHA_V4_B_L2=1` 与回退开关 `DANUSHA_V4_FAST_REPLAY=0`。
+**0.2.13 更新** · 升级 NVIDIA Pearl V3/V4 内核并重新编译最新 AMD ROCm 7.0 HIP（`gfx1030..gfx950`，`max_GLIBC=2.7/2.2`）和 Intel Arc SYCL/XMX（`acm-g10/11/12, bmg, pvc`，`max_GLIBC=2.32`，CPU 一致性测试通过）后端：
+- **Pearl V4：** 在 `v4_quantize_and_scan_fp8` 接入 `use_fast_replay`（RTX 3090 `1350/5001 +90`：`1,374.064` → **`1,395.668 ops/s`，`+1.57%`**，`v4_selftest=0`）；修复 `192×128` 内核中 `SM89/SM90` 缺失的 `h100_promote()`（`168r/0s`）；`sm_90a` WGMMA 增加 `ScaleD` 模板消除 `(C7514)`（`158r/0s`）。
+- **Pearl V3（`tickets`）：** 跳过 `hash_block` 末轮多余消息置换（`6.611` → **`6.614 ops/s`，`+0.05%`**，`sig=(19,3070596099)` 完全一致）。
 
 > `--reset-gpus` 必须指定 `-d ID` 或 `-d all`，并拒绝 `--dry-run`。
 
