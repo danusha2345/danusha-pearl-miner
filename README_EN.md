@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.13
+# danusha Pearl Miner 0.2.14
 
 [Русский](README.md) · **English** · [中文](README_ZH.md)
 
@@ -8,9 +8,9 @@ Pearl (PRL) miner for V3 and V4 FP8. Windows and Linux x64, HiveOS. Developer fe
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**New in 0.2.13** · Updated NVIDIA Pearl V3/V4 kernels and rebuilt AMD ROCm 7.0 HIP (`gfx1030..gfx950`, `max_GLIBC=2.7/2.2`) and Intel Arc SYCL/XMX (`acm-g10/11/12, bmg, pvc`, `max_GLIBC=2.32`, CPU parity PASS) backends:
-- **Pearl V4:** wired `use_fast_replay` in `v4_quantize_and_scan_fp8` (`1,374.064` → **`1,395.668 ops/s`, `+1.57%`** on RTX 3090 `1350/5001 +90`, `v4_selftest=0`); fixed missing `h100_promote()` for `SM89/SM90` 14-bit accumulators in `192×128` (`168r/0s`); added `ScaleD` template to Hopper `sm_90a` WGMMA eliminating `(C7514)` (`158r/0s`).
-- **Pearl V3 (`tickets`):** skipped redundant final-round message permutation in `hash_block` (`6.611` → **`6.614 ops/s`, `+0.05%`**, parity `sig=(19,3070596099)`).
+**New in 0.2.14** · Updated NVIDIA Pearl V3/V4 (`v38`) kernels with Lean 4.37.1 formal verification of key invariants:
+- **Pearl V4 (`v38`):** single-barrier 3-stage pipeline in `v4_fp8_mma_128x64_k64` + 144 B `KRowSmem` stride (eliminates 8-way group bank conflicts) and simplified `255*hprod`/`e_sum` — on RTX 3090 (`1350/810 +90`, `1024×1024×1024`, `v4_selftest=0`): `8.1108` → **`3.3054 ms` @ `46.02 W` (`+145.38%` / `2.45×`)**.
+- **Pearl V3 (`v38`):** SM120 LDSM8 grid `1 * sm_count` (`170` on RTX 5090: `≤ 31` tiles/CTA vs `32`), embedded SM89 `kUniSm89Cubin` updated to `v37` (`96× CS2R_SRZ`, `16× MOV 0`); RTX 3090 `111.930 TH/s @ 152.88 W`, `sig=(19,3070596099)`.
 
 > `--reset-gpus` requires `-d ID` or `-d all` and rejects `--dry-run`.
 

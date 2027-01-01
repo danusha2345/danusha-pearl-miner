@@ -1,4 +1,4 @@
-# danusha Pearl Miner 0.2.13 · настройка GPU
+# danusha Pearl Miner 0.2.14 · настройка GPU
 
 **Русский** · [English](TUNING_GUIDE_EN.md) · [Все команды в README](README.md) · [Калькулятор](https://danusha2345.github.io/danusha-pearl-miner/)
 

@@ -1,6 +1,6 @@
 ![danusha Pearl Miner](https://danusha2345.github.io/danusha-pearl-miner/banner.jpg)
 
-# danusha Pearl Miner 0.2.13
+# danusha Pearl Miner 0.2.14
 
 **Русский** · [English](README_EN.md) · [中文](README_ZH.md)
 
@@ -8,9 +8,9 @@
 
 **Скачать** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
-**В 0.2.13** обновлены ядра NVIDIA Pearl V3/V4 и пересобраны актуальные бэкенды AMD ROCm 7.0 HIP (`gfx1030..gfx950`, `max_GLIBC=2.7/2.2`) и Intel Arc SYCL/XMX (`acm-g10/11/12, bmg, pvc`, `max_GLIBC=2.32`, CPU parity PASS):
-- **Pearl V4:** в `v4_quantize_and_scan_fp8` подключён быстрый путь `use_fast_replay` (`1 374,064` → **`1 395,668 ops/s`, `+1,57%`** на RTX 3090 `1350/5001 +90`, `v4_selftest=0`); исправлен `h100_promote()` для 14-битных аккумуляторов `SM89/SM90` в `192×128` (`168r/0s`); шаблон `ScaleD` на `sm_90a` WGMMA убрал предупреждение `(C7514)` (`158r/0s`).
-- **Pearl V3 (`tickets`):** пропущена лишняя перестановка слов на последнем раунде `hash_block` (`6,611` → **`6,614 ops/s`, `+0,05%`**, parity `sig=(19,3070596099)`).
+**В 0.2.14** обновлены ядра NVIDIA Pearl V3/V4 (`v38`) с формальной верификацией ключевых инвариантов в Lean 4.37.1:
+- **Pearl V4 (`v38`):** однобарьерный 3-стадийный конвейер в `v4_fp8_mma_128x64_k64` + 144-байтный страйд `KRowSmem` (устраняет 8-сторонние конфликты банков) и упрощённые `255*hprod`/`e_sum` — на RTX 3090 (`1350/810 +90`, `1024×1024×1024`, `v4_selftest=0`): `8,1108` → **`3,3054 мс` @ `46,02 Вт` (`+145,38%` / `2,45×`)**.
+- **Pearl V3 (`v38`):** SM120 LDSM8 грид `1 * sm_count` (`170` на RTX 5090: `≤ 31` тайл/CTA против `32`), встроенный SM89 `kUniSm89Cubin` обновлён до `v37` (`96× CS2R_SRZ`, `16× MOV 0`); RTX 3090 `111,930 TH/s @ 152,88 Вт`, `sig=(19,3070596099)`.
 
 > Для `--reset-gpus` обязателен `-d ID` или `-d all`. Программа отклоняет `--dry-run`.
 
